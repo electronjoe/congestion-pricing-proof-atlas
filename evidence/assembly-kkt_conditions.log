@@ -1,0 +1,2 @@
+'Assembly.kkt_conditions' depends on axioms: [propext, Classical.choice, Quot.sound]
+PROOF-ATLAS-DECL-KIND theorem
