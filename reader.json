@@ -2,18 +2,39 @@
   "schema_version": 1,
   "claims": {
     "claim:convexity": {
-      "reference": "Section IV-A (Convexity and Existence)",
+      "reference": "Section IV-A (Convexity)",
       "page": 4,
       "headline": false,
       "summary": "Decomposing the flow-weighted end-to-end delay $F(\\lambda) = \\sum_{i,j} \\lambda_{ij} D_{ij}(\\lambda_{ij}) + \\sum_j \\Lambda_j D_j(\\Lambda_j)$ yields a convex objective over the convex open stability domain.",
-      "sketch": "For each access delay $D_{ij}$ and server delay $D_j$, the flow-weighted cost $g(x) = x D(x)$ is convex on $[0, \\mu)$ because $D$ is strictly increasing and convex (and twice-differentiable with $g''(x) = 2D'(x) + xD''(x) \\ge 0$). Since each aggregate load $\\Lambda_j = \\sum_i \\lambda_{ij}$ is affine in the routing variables, every term in the decomposed objective is convex, and summing convex functions preserves convexity over the convex feasible set."
+      "sketch": "For each access delay $D_{ij}$ and server delay $D_j$, the flow-weighted cost $g(x) = x D(x)$ is convex on $[0, \\mu)$ because $D$ is increasing and convex (and twice-differentiable with $g''(x) = 2D'(x) + xD''(x) \\ge 0$). Since each aggregate load $\\Lambda_j = \\sum_i \\lambda_{ij}$ is affine in the routing variables, every term in the decomposed objective is convex, and summing convex functions preserves convexity over the convex feasible set."
     },
-    "claim:kkt_sufficiency": {
+    "claim:existence": {
+      "reference": "Section IV-A (Existence)",
+      "page": 4,
+      "headline": false,
+      "summary": "When the open stability domain is nonempty and the delay functions diverge as loads approach capacity, the flow-weighted delay minimization problem admits a global optimal solution strictly inside the stability region.",
+      "sketch": "Fix any feasible allocation $\\lambda^{(0)}$ and consider the sublevel set $S = \\{\\lambda \\text{ feasible} : F(\\lambda) \\le F(\\lambda^{(0)})\\}$. Because every term $g_{ij}(\\lambda_{ij})$ and $g_j(\\Lambda_j)$ is bounded below on $[0, \\mu)$ and diverges to $+\\infty$ as the load approaches capacity, any $\\lambda \\in S$ stays strictly bounded away from every access capacity $\\mu_{ij}$ and server capacity $\\mu_j$. Thus $S$ is closed, bounded, and nonempty, so the continuous objective $F$ attains its global minimum on $S$ by compactness."
+    },
+    "claim:kkt_conditions": {
       "reference": "Section IV-B (KKT & Wardrop Conditions)",
       "page": 5,
       "headline": false,
-      "summary": "Any feasible routing allocation $\\lambda^\\star$ satisfying the Wardrop-type total marginal cost equalization conditions $C_{ij}(\\lambda_{ij}^\\star) + C_j(\\Lambda_j^\\star) = \\alpha_i$ (if $\\lambda_{ij}^\\star > 0$) and $\\ge \\alpha_i$ (if $\\lambda_{ij}^\\star = 0$) is globally system-optimal.",
-      "sketch": "Because $g_{ij}$ and $g_j$ are differentiable and convex on their open stability domains with derivatives $C_{ij}(x) = D_{ij}(x) + x D_{ij}'(x)$ and $C_j(x) = D_j(x) + x D_j'(x)$, the first-order convexity inequality bounds $F(\\lambda) - F(\\lambda^\\star)$ below by $\\sum_{i,j} (C_{ij}(\\lambda_{ij}^\\star) + C_j(\\Lambda_j^\\star))(\\lambda_{ij} - \\lambda_{ij}^\\star)$. Subtracting $\\sum_i \\alpha_i \\sum_j (\\lambda_{ij} - \\lambda_{ij}^\\star) = 0$ leaves a sum of nonnegative terms, establishing $F(\\lambda) \\ge F(\\lambda^\\star)$ for every feasible $\\lambda$."
+      "summary": "A feasible routing allocation $\\lambda^\\star$ is globally system-optimal if and only if it satisfies the Wardrop-type total marginal cost equalization conditions $C_{ij}(\\lambda_{ij}^\\star) + C_j(\\Lambda_j^\\star) = \\alpha_i$ (if $\\lambda_{ij}^\\star > 0$) and $\\ge \\alpha_i$ (if $\\lambda_{ij}^\\star = 0$).",
+      "sketch": "Sufficiency follows from convexity and differentiability of $g_{ij}$ and $g_j$: the first-order convexity bound gives $F(\\lambda) - F(\\lambda^\\star) \\ge \\sum_{i,j}(C_{ij}(\\lambda_{ij}^\\star) + C_j(\\Lambda_j^\\star) - \\alpha_i)(\\lambda_{ij} - \\lambda_{ij}^\\star) \\ge 0$. Necessity follows by transferring an infinitesimal flow $\\varepsilon > 0$ from any active route $(i, j_1)$ to any alternative route $(i, j_2)$ within the open stability domain, yielding $C_{ij_1}(\\lambda_{ij_1}^\\star) + C_{j_1}(\\Lambda_{j_1}^\\star) \\le C_{ij_2}(\\lambda_{ij_2}^\\star) + C_{j_2}(\\Lambda_{j_2}^\\star)$."
+    },
+    "claim:mm1_br": {
+      "reference": "Section IV-D (Eq. 12)",
+      "page": 5,
+      "headline": false,
+      "summary": "Under M/M/1 access delays $D_{ij}(x) = 1/(\\mu_{ij} - x)$ and source feasibility $\\lambda_i < \\sum_j \\mu_{ij}$, there exists a unique multiplier $\\alpha_i > \\min_j(p_j + 1/\\mu_{ij})$ such that the closed-form formula $\\lambda_{ij}^{\\mathrm{br}}(\\alpha_i; p)$ conserves flow and solves source $i$'s convex subproblem.",
+      "sketch": "For $D_{ij}(x) = 1/(\\mu_{ij} - x)$, the marginal access cost is $C_{ij}(x) = \\mu_{ij}/(\\mu_{ij} - x)^2$. Inverting $C_{ij}(x) + p_j = \\alpha_i$ on $[0, \\mu_{ij})$ yields $\\lambda_{ij}^{\\mathrm{br}}(\\alpha_i; p) = 0$ when $\\alpha_i \\le p_j + 1/\\mu_{ij}$ and $\\mu_{ij} - \\sqrt{\\mu_{ij}/(\\alpha_i - p_j)}$ otherwise. The summed response is continuous, strictly increasing from $0$ at $\\alpha_0 = \\min_j(p_j + 1/\\mu_{ij})$ to $\\sum_j \\mu_{ij}$ as $\\alpha \\to +\\infty$, so the intermediate value theorem yields a unique $\\alpha_i$ conserving $\\lambda_i$ and satisfying the local KKT conditions."
+    },
+    "claim:alg_feasibility": {
+      "reference": "Section IV-F (Algorithm 1)",
+      "page": 6,
+      "headline": false,
+      "summary": "Starting from a feasible iterate with server margin $\\Lambda_j^{(t)} \\le \\mu_j - \\delta_s$, each damped update of Algorithm 1 using the common step $s_t = \\min_j s_j^{(t)}$ preserves flow conservation, nonnegativity, access capacities, and shared server capacity margins.",
+      "sketch": "Because $\\Lambda_j^{(t)} \\le \\mu_j - \\delta_s$ and $\\eta_t \\in (0, 1]$, every server's proposed step bound satisfies $s_j^{(t)} \\in [0, 1]$, hence $s_t = \\min_j s_j^{(t)} \\in [0, 1]$ and $\\eta_t s_t \\in [0, 1]$. Thus $\\lambda^{(t+1)}$ is a convex combination of $\\lambda^{(t)}$ and $\\lambda^{\\mathrm{br}}$, preserving source flow conservation, nonnegativity, and strict access feasibility $\\lambda_{ij}^{(t+1)} < \\mu_{ij}$. For each server $j$, either $\\Delta_j^{(t)} \\le 0$ so $\\Lambda_j^{(t+1)} \\le \\Lambda_j^{(t)} \\le \\mu_j - \\delta_s$, or $\\Delta_j^{(t)} > 0$ so $\\eta_t s_t \\Delta_j^{(t)} \\le \\eta_t s_j^{(t)} \\Delta_j^{(t)} \\le \\mu_j - \\delta_s - \\Lambda_j^{(t)}$."
     },
     "prop:fixed_point_opt": {
       "reference": "Proposition 1",
@@ -25,7 +46,7 @@
   },
   "dependencies": [
     {
-      "claim": "claim:kkt_sufficiency",
+      "claim": "claim:kkt_conditions",
       "prerequisite": "claim:convexity",
       "reason": "KKT sufficiency relies on convexity of the decomposed flow-weighted objective F(lambda) and the feasible region."
     },
@@ -36,7 +57,7 @@
     },
     {
       "claim": "prop:fixed_point_opt",
-      "prerequisite": "claim:kkt_sufficiency",
+      "prerequisite": "claim:kkt_conditions",
       "reason": "Substituting price consistency p_j* = C_j(Lambda_j*) into the local source KKT conditions recovers the centralized KKT conditions of Section IV-B."
     }
   ]

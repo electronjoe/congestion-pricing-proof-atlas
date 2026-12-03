@@ -9,7 +9,7 @@
   "edition": "arXiv:2602.03246v2",
   "revision": "2602.03246v2",
   "publication": "https://arxiv.org/abs/2602.03246v2",
-  "paper_overview": "This paper studies steady-state traffic allocation from multiple sources to multiple capacity-constrained service nodes when traffic experiences both a rate-dependent convex access-path delay $D_{ij}(\\lambda_{ij})$ and a load-dependent convex server queueing delay $D_j(\\Lambda_j)$. Section IV shows that total flow-weighted end-to-end delay minimization is a convex program characterized by Wardrop-type total marginal cost equalization, and introduces a lightweight distributed pricing algorithm (Algorithm 1) in which servers broadcast scalar marginal congestion prices and sources solve separable convex allocation subproblems. Proposition 1 (Section IV-H) establishes that every feasible, price-consistent fixed point of the distributed pricing algorithm is globally system-optimal—without assuming convergence of the iterative algorithm. No conjectures are stated.",
+  "paper_overview": "This paper studies steady-state traffic allocation from multiple sources to multiple capacity-constrained service nodes when traffic experiences both a rate-dependent convex access-path delay $D_{ij}(\\lambda_{ij})$ and a load-dependent convex server queueing delay $D_j(\\Lambda_j)$. Section IV shows that total flow-weighted end-to-end delay minimization is a convex program admitting an optimal solution on the open stability domain, characterizes global optima via Wardrop-type total marginal cost equalization (KKT conditions), derives the closed-form M/M/1 source best response, proves step-by-step feasibility preservation of the distributed pricing algorithm (Algorithm 1), and establishes Proposition 1: every feasible, price-consistent fixed point of Algorithm 1 is globally system-optimal without assuming convergence. No conjectures are stated.",
   "folio": {
     "short_title": "Joint Network-and-Server Congestion Pricing",
     "featured_claim": "prop:fixed_point_opt",
@@ -50,16 +50,43 @@
       "title": "Convexity of the Flow-Weighted Delay Objective and Feasible Set",
       "file": "manuscript/tex/main.tex",
       "start_line": 385,
+      "end_line": 421,
+      "adjacent_proof": true
+    },
+    {
+      "id": "claim:existence",
+      "kind": "lemma",
+      "title": "Existence of an Optimal Solution on the Open Stability Domain",
+      "file": "manuscript/tex/main.tex",
+      "start_line": 421,
       "end_line": 425,
       "adjacent_proof": true
     },
     {
-      "id": "claim:kkt_sufficiency",
+      "id": "claim:kkt_conditions",
       "kind": "lemma",
-      "title": "Centralized KKT and Wardrop Total-Marginal-Cost Sufficiency",
+      "title": "Centralized KKT and Wardrop Total-Marginal-Cost Characterization",
       "file": "manuscript/tex/main.tex",
       "start_line": 434,
       "end_line": 498,
+      "adjacent_proof": true
+    },
+    {
+      "id": "claim:mm1_br",
+      "kind": "lemma",
+      "title": "Closed-Form M/M/1 Source Best Response and Unique Multiplier",
+      "file": "manuscript/tex/main.tex",
+      "start_line": 523,
+      "end_line": 542,
+      "adjacent_proof": true
+    },
+    {
+      "id": "claim:alg_feasibility",
+      "kind": "lemma",
+      "title": "Feasibility Preservation of Algorithm 1 Iterates",
+      "file": "manuscript/tex/main.tex",
+      "start_line": 553,
+      "end_line": 588,
       "adjacent_proof": true
     },
     {
@@ -74,17 +101,104 @@
   ],
   "claim_order": [
     "claim:convexity",
-    "claim:kkt_sufficiency",
+    "claim:existence",
+    "claim:kkt_conditions",
+    "claim:mm1_br",
+    "claim:alg_feasibility",
     "prop:fixed_point_opt"
   ],
   "focus": "prop:fixed_point_opt",
   "proof_work": {
-    "mode": "claim",
-    "claim": "prop:fixed_point_opt"
+    "mode": "paper",
+    "profile": "quick"
   },
   "hosting": {
-    "decision": "pending"
+    "decision": "github",
+    "repository": "https://github.com/electronjoe/congestion-pricing-proof-atlas",
+    "visibility": "public",
+    "site": "https://electronjoe.github.io/congestion-pricing-proof-atlas/",
+    "lean_ci": "enabled",
+    "lean_ci_level": "paranoid"
   },
   "reader": "reader.json",
-  "work": {}
+  "work": {
+    "claim:convexity": {
+      "status": "drafted",
+      "step": "Gate 1 statement-only audit passed",
+      "summary": "Locked pure-Prop statement CongestionPricing.Statements.ConvexityStatement in Statements/Claims.lean.",
+      "next": "Prove in separable Proofs/ module and assemble unconditional audit.",
+      "updated": "2026-12-03T08:34:00Z",
+      "lean": "lean/Statements/Claims.lean",
+      "statement_check": {
+        "audit": "evidence/gate1/claim_convexity.json",
+        "package": "lean",
+        "expected": "CongestionPricing.Statements.ConvexityStatement"
+      }
+    },
+    "claim:existence": {
+      "status": "drafted",
+      "step": "Gate 1 statement-only audit passed",
+      "summary": "Locked pure-Prop statement CongestionPricing.Statements.ExistenceStatement in Statements/Claims.lean.",
+      "next": "Prove in separable Proofs/ module and assemble unconditional audit.",
+      "updated": "2026-12-03T08:34:00Z",
+      "lean": "lean/Statements/Claims.lean",
+      "statement_check": {
+        "audit": "evidence/gate1/claim_existence.json",
+        "package": "lean",
+        "expected": "CongestionPricing.Statements.ExistenceStatement"
+      }
+    },
+    "claim:kkt_conditions": {
+      "status": "drafted",
+      "step": "Gate 1 statement-only audit passed",
+      "summary": "Locked pure-Prop statement CongestionPricing.Statements.KKTConditionsStatement in Statements/Claims.lean.",
+      "next": "Prove in separable Proofs/ module and assemble unconditional audit.",
+      "updated": "2026-12-03T08:34:00Z",
+      "lean": "lean/Statements/Claims.lean",
+      "statement_check": {
+        "audit": "evidence/gate1/claim_kkt_conditions.json",
+        "package": "lean",
+        "expected": "CongestionPricing.Statements.KKTConditionsStatement"
+      }
+    },
+    "claim:mm1_br": {
+      "status": "drafted",
+      "step": "Gate 1 statement-only audit passed",
+      "summary": "Locked pure-Prop statement CongestionPricing.Statements.MM1BestResponseStatement in Statements/Claims.lean.",
+      "next": "Prove in separable Proofs/ module and assemble unconditional audit.",
+      "updated": "2026-12-03T08:34:00Z",
+      "lean": "lean/Statements/Claims.lean",
+      "statement_check": {
+        "audit": "evidence/gate1/claim_mm1_br.json",
+        "package": "lean",
+        "expected": "CongestionPricing.Statements.MM1BestResponseStatement"
+      }
+    },
+    "claim:alg_feasibility": {
+      "status": "drafted",
+      "step": "Gate 1 statement-only audit passed",
+      "summary": "Locked pure-Prop statement CongestionPricing.Statements.AlgFeasibilityStatement in Statements/Claims.lean.",
+      "next": "Prove in separable Proofs/ module and assemble unconditional audit.",
+      "updated": "2026-12-03T08:34:00Z",
+      "lean": "lean/Statements/Claims.lean",
+      "statement_check": {
+        "audit": "evidence/gate1/claim_alg_feasibility.json",
+        "package": "lean",
+        "expected": "CongestionPricing.Statements.AlgFeasibilityStatement"
+      }
+    },
+    "prop:fixed_point_opt": {
+      "status": "drafted",
+      "step": "Gate 1 statement-only audit passed",
+      "summary": "Locked pure-Prop statement CongestionPricing.Statements.FixedPointOptStatement in Statements/Claims.lean.",
+      "next": "Prove in separable Proofs/ module and assemble unconditional audit.",
+      "updated": "2026-12-03T08:34:00Z",
+      "lean": "lean/Statements/Claims.lean",
+      "statement_check": {
+        "audit": "evidence/gate1/prop_fixed_point_opt.json",
+        "package": "lean",
+        "expected": "CongestionPricing.Statements.FixedPointOptStatement"
+      }
+    }
+  }
 }
