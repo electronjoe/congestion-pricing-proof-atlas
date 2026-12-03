@@ -1,0 +1,18 @@
+{
+  "notes": "main.tex contains no \\newtheorem environments; Proposition 1 (lines 599-625) and its Section IV-A / IV-B prerequisites are registered via extra_claims in project.json. Section IV header for Distributed Pricing-Based Solution is commented out in main.tex line 511, making subsections C-H render under Section IV in the PDF and arXiv HTML (#S4.SS8).",
+  "candidate_dependencies": [
+    {
+      "claim": "prop:fixed_point_opt",
+      "prerequisite": "claim:kkt_sufficiency"
+    },
+    {
+      "claim": "prop:fixed_point_opt",
+      "prerequisite": "claim:convexity"
+    }
+  ],
+  "unmatched_pages": [],
+  "source_order_to_review": [
+    "main.tex"
+  ],
+  "unvisited_tex": []
+}

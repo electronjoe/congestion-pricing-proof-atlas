@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "title": "Joint Network-and-Server Congestion in Multi-Source Traffic Allocation: A Convex Formulation and Price-Based Decentralization (Extended Version)",
+  "authors": [
+    "Tamoghna Sarkar",
+    "Bhaskar Krishnamachari"
+  ],
+  "citation_details": "3 Sep 2026 (arXiv:2602.03246v2; extended version of WiOpt 2026)",
+  "edition": "arXiv:2602.03246v2",
+  "revision": "2602.03246v2",
+  "publication": "https://arxiv.org/abs/2602.03246v2",
+  "paper_overview": "This paper studies steady-state traffic allocation from multiple sources to multiple capacity-constrained service nodes when traffic experiences both a rate-dependent convex access-path delay $D_{ij}(\\lambda_{ij})$ and a load-dependent convex server queueing delay $D_j(\\Lambda_j)$. Section IV shows that total flow-weighted end-to-end delay minimization is a convex program characterized by Wardrop-type total marginal cost equalization, and introduces a lightweight distributed pricing algorithm (Algorithm 1) in which servers broadcast scalar marginal congestion prices and sources solve separable convex allocation subproblems. Proposition 1 (Section IV-H) establishes that every feasible, price-consistent fixed point of the distributed pricing algorithm is globally system-optimal—without assuming convergence of the iterative algorithm. No conjectures are stated.",
+  "folio": {
+    "short_title": "Joint Network-and-Server Congestion Pricing",
+    "featured_claim": "prop:fixed_point_opt",
+    "blurb": "Every feasible, price-consistent fixed point $(\\lambda^\\star, p^\\star)$ of the distributed pricing algorithm satisfies the centralized Wardrop-type KKT conditions and is globally system-optimal for flow-weighted end-to-end delay—without assuming convergence of Algorithm 1.",
+    "figure": {
+      "path": "assets/fig1-system-model.png",
+      "alt": "Bipartite system diagram with three traffic sources splitting rates lambda_i across three servers with path access delays D_ij(lambda_ij) and aggregate server queueing delays D_j(Lambda_j).",
+      "caption": "Fig. 1. Illustration of the general formulation: flow splitting at sources with path access delays D_ij(lambda_ij) and flow aggregation at servers with queueing delays D_j(Lambda_j).",
+      "page": 4
+    }
+  },
+  "tex": [
+    {
+      "path": "manuscript/tex/main.tex",
+      "sha256": "cf6e633b1c0ebcb658603e50126a6ab0daf669bc69ef14dd7cf13ea24c50b09d"
+    }
+  ],
+  "pdf": {
+    "path": "manuscript/paper.pdf",
+    "sha256": "d934cfedfbadc8ecc652ece405f017cb16cebaf580d70bfb5c4e0f4d8c344988"
+  },
+  "source_archive": {
+    "path": "manuscript/submission.source",
+    "sha256": "870608937ba21f15fab2e6ce330268f38017e75e1e58d45b1d5668d0dab76a55"
+  },
+  "environments": [
+    "claim",
+    "conjecture",
+    "corollary",
+    "lemma",
+    "proposition",
+    "theorem"
+  ],
+  "extra_claims": [
+    {
+      "id": "claim:convexity",
+      "kind": "lemma",
+      "title": "Convexity of the Flow-Weighted Delay Objective and Feasible Set",
+      "file": "manuscript/tex/main.tex",
+      "start_line": 385,
+      "end_line": 425,
+      "adjacent_proof": true
+    },
+    {
+      "id": "claim:kkt_sufficiency",
+      "kind": "lemma",
+      "title": "Centralized KKT and Wardrop Total-Marginal-Cost Sufficiency",
+      "file": "manuscript/tex/main.tex",
+      "start_line": 434,
+      "end_line": 498,
+      "adjacent_proof": true
+    },
+    {
+      "id": "prop:fixed_point_opt",
+      "kind": "proposition",
+      "title": "Proposition 1 (Optimality of feasible fixed points)",
+      "file": "manuscript/tex/main.tex",
+      "start_line": 599,
+      "end_line": 625,
+      "adjacent_proof": true
+    }
+  ],
+  "claim_order": [
+    "claim:convexity",
+    "claim:kkt_sufficiency",
+    "prop:fixed_point_opt"
+  ],
+  "focus": "prop:fixed_point_opt",
+  "proof_work": {
+    "mode": "claim",
+    "claim": "prop:fixed_point_opt"
+  },
+  "hosting": {
+    "decision": "pending"
+  },
+  "reader": "reader.json",
+  "work": {}
+}

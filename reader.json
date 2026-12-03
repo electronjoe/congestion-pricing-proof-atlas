@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "claims": {
+    "claim:convexity": {
+      "reference": "Section IV-A (Convexity and Existence)",
+      "page": 4,
+      "headline": false,
+      "summary": "Decomposing the flow-weighted end-to-end delay $F(\\lambda) = \\sum_{i,j} \\lambda_{ij} D_{ij}(\\lambda_{ij}) + \\sum_j \\Lambda_j D_j(\\Lambda_j)$ yields a convex objective over the convex open stability domain.",
+      "sketch": "For each access delay $D_{ij}$ and server delay $D_j$, the flow-weighted cost $g(x) = x D(x)$ is convex on $[0, \\mu)$ because $D$ is strictly increasing and convex (and twice-differentiable with $g''(x) = 2D'(x) + xD''(x) \\ge 0$). Since each aggregate load $\\Lambda_j = \\sum_i \\lambda_{ij}$ is affine in the routing variables, every term in the decomposed objective is convex, and summing convex functions preserves convexity over the convex feasible set."
+    },
+    "claim:kkt_sufficiency": {
+      "reference": "Section IV-B (KKT & Wardrop Conditions)",
+      "page": 5,
+      "headline": false,
+      "summary": "Any feasible routing allocation $\\lambda^\\star$ satisfying the Wardrop-type total marginal cost equalization conditions $C_{ij}(\\lambda_{ij}^\\star) + C_j(\\Lambda_j^\\star) = \\alpha_i$ (if $\\lambda_{ij}^\\star > 0$) and $\\ge \\alpha_i$ (if $\\lambda_{ij}^\\star = 0$) is globally system-optimal.",
+      "sketch": "Because $g_{ij}$ and $g_j$ are differentiable and convex on their open stability domains with derivatives $C_{ij}(x) = D_{ij}(x) + x D_{ij}'(x)$ and $C_j(x) = D_j(x) + x D_j'(x)$, the first-order convexity inequality bounds $F(\\lambda) - F(\\lambda^\\star)$ below by $\\sum_{i,j} (C_{ij}(\\lambda_{ij}^\\star) + C_j(\\Lambda_j^\\star))(\\lambda_{ij} - \\lambda_{ij}^\\star)$. Subtracting $\\sum_i \\alpha_i \\sum_j (\\lambda_{ij} - \\lambda_{ij}^\\star) = 0$ leaves a sum of nonnegative terms, establishing $F(\\lambda) \\ge F(\\lambda^\\star)$ for every feasible $\\lambda$."
+    },
+    "prop:fixed_point_opt": {
+      "reference": "Proposition 1",
+      "page": 6,
+      "headline": true,
+      "summary": "Every feasible, price-consistent fixed point $(\\lambda^\\star, p^\\star)$ of the distributed congestion pricing algorithm is a globally system-optimal routing solution, independent of whether the iterative algorithm converges.",
+      "sketch": "At a feasible fixed point $(\\lambda^\\star, p^\\star)$, price consistency sets $p_j^\\star = D_j(\\Lambda_j^\\star) + \\Lambda_j^\\star D_j'(\\Lambda_j^\\star) = C_j(\\Lambda_j^\\star)$, while each source $i$ is optimal for its separable convex subproblem under prices $p^\\star$ (equivalently satisfying the local KKT condition $C_{ij}(\\lambda_{ij}^\\star) + p_j^\\star = \\alpha_i^\\star$ on active routes and $\\ge \\alpha_i^\\star$ on inactive routes). Substituting $p_j^\\star = C_j(\\Lambda_j^\\star)$ recovers the centralized Wardrop-type KKT conditions of Section IV-B. By convexity of the flow-weighted objective and KKT sufficiency, $\\lambda^\\star$ globally minimizes total flow-weighted end-to-end delay over all feasible allocations."
+    }
+  },
+  "dependencies": [
+    {
+      "claim": "claim:kkt_sufficiency",
+      "prerequisite": "claim:convexity",
+      "reason": "KKT sufficiency relies on convexity of the decomposed flow-weighted objective F(lambda) and the feasible region."
+    },
+    {
+      "claim": "prop:fixed_point_opt",
+      "prerequisite": "claim:convexity",
+      "reason": "Proposition 1 invokes convexity of the centralized problem together with KKT sufficiency."
+    },
+    {
+      "claim": "prop:fixed_point_opt",
+      "prerequisite": "claim:kkt_sufficiency",
+      "reason": "Substituting price consistency p_j* = C_j(Lambda_j*) into the local source KKT conditions recovers the centralized KKT conditions of Section IV-B."
+    }
+  ]
+}
