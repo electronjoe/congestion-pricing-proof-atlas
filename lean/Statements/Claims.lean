@@ -58,22 +58,31 @@ def MM1BestResponseStatement : Prop :=
           ∑ j : J, (yi j * mm1Delay (μ_i j) (yi j) + p j * yi j))
 
 /-- Section IV-F (`claim:alg_feasibility`):
-    Starting from a feasible iterate satisfying the server margin `Λ_j ≤ μ_j - δ_s`,
-    the common-step damped update in Algorithm 1 produces `s_t ∈ [0, 1]` and preserves
-    source conservation, nonnegativity, access capacities, and server capacity margins. -/
+    Starting from a feasible initialization `(x₀, p₀)` with server margins `Λ_j^{(0)} ≤ μ_j - δ_s`,
+    stepsizes `η_t, γ_t ∈ (0, 1]`, and margin `δ_s > 0`:
+    (1) a coupled Algorithm 1 trajectory `(x, p, x_br)` satisfying Steps 1–4 exists, and
+    (2) for every such trajectory and every iteration `t : ℕ`, the common step satisfies
+    `0 ≤ s_t ≤ 1`, `x t` preserves source conservation, nonnegativity, strict access capacities,
+    and server capacity margins `Λ_j^{(t)} ≤ μ_j - δ_s < μ_j`, and whenever `Δ_j^{(t)} ≤ 0`
+    the aggregate load at server `j` does not increase (`Λ_j^{(t+1)} ≤ Λ_j^{(t)}`). -/
 def AlgFeasibilityStatement : Prop :=
   ∀ {I J : Type} [Fintype I] [Fintype J] [Nonempty J]
-    (sys : CongestionSystem I J) (δ_s η : ℝ) (x x_br : I → J → ℝ),
+    (sys : CongestionSystem I J) (δ_s : ℝ) (η γ : ℕ → ℝ) (x₀ : I → J → ℝ) (p₀ : J → ℝ),
     0 < δ_s →
-    0 < η →
-    η ≤ 1 →
-    Feasible sys x →
-    (∀ j : J, aggLoad x j ≤ sys.serverCap j - δ_s) →
-    (∀ i : I, SourceFeasible sys i (x_br i)) →
-    let s := algCommonStep sys.serverCap δ_s η x x_br
-    let x_next := algNextRouting η s x x_br
-    0 ≤ s ∧ s ≤ 1 ∧ Feasible sys x_next ∧
-      (∀ j : J, aggLoad x_next j ≤ sys.serverCap j - δ_s)
+    (∀ t : ℕ, 0 < η t ∧ η t ≤ 1) →
+    (∀ t : ℕ, 0 < γ t ∧ γ t ≤ 1) →
+    Feasible sys x₀ →
+    (∀ j : J, aggLoad x₀ j ≤ sys.serverCap j - δ_s) →
+    (∃ (x : ℕ → I → J → ℝ) (p : ℕ → J → ℝ) (x_br : ℕ → I → J → ℝ),
+      IsAlgTrajectory sys δ_s η γ x₀ p₀ x p x_br) ∧
+    (∀ (x : ℕ → I → J → ℝ) (p : ℕ → J → ℝ) (x_br : ℕ → I → J → ℝ),
+      IsAlgTrajectory sys δ_s η γ x₀ p₀ x p x_br →
+      ∀ t : ℕ,
+        let s := algCommonStep sys.serverCap δ_s (η t) (x t) (x_br t)
+        0 ≤ s ∧ s ≤ 1 ∧ Feasible sys (x t) ∧
+        (∀ j : J, aggLoad (x t) j ≤ sys.serverCap j - δ_s) ∧
+        (∀ j : J, aggLoad (x_br t) j - aggLoad (x t) j ≤ 0 →
+          aggLoad (x (t + 1)) j ≤ aggLoad (x t) j))
 
 /-- Section IV-H (`prop:fixed_point_opt`, Proposition 1 — Optimality of feasible fixed points):
     The best-response and local-KKT characterizations of a feasible, price-consistent fixed point

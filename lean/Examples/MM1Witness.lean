@@ -192,18 +192,45 @@ theorem witness_mm1_br :
   ⟨Fin 2, inferInstance, 1, fun _ => 2, fun _ => 2, inferInstance, by norm_num,
    fun _ => by norm_num, by simp; norm_num⟩
 
+/-- Stationary 2×2 M/M/1 trajectory witnessing `IsAlgTrajectory`. -/
+lemma symm_algTrajectory :
+    IsAlgTrajectory symmMM1System (1 / 2) (fun _ => 1 / 2) (fun _ => 1 / 2)
+      symmRouting symmPrice (fun _ => symmRouting) (fun _ => symmPrice) (fun _ => symmRouting) := by
+  refine ⟨rfl, rfl, fun _ => ⟨fun j => ?_, symm_bestResponse, ?_⟩⟩
+  · have hp := symm_priceConsistent j
+    rw [← hp]
+    dsimp only [symmPrice]
+    ring
+  · funext i j
+    unfold algNextRouting
+    ring
+
 /-- Witness for `AlgFeasibilityStatement`. -/
 theorem witness_alg_feasibility :
-    ∃ (I J : Type) (_ : Fintype I) (_ : Fintype J) (sys : CongestionSystem I J)
-      (δ_s η : ℝ) (x x_br : I → J → ℝ) (_ : J),
-      Nonempty J ∧ 0 < δ_s ∧ 0 < η ∧ η ≤ 1 ∧ Feasible sys x ∧
-        (∀ j : J, aggLoad x j ≤ sys.serverCap j - δ_s) ∧
-        (∀ i : I, SourceFeasible sys i (x_br i)) :=
-  ⟨Fin 2, Fin 2, inferInstance, inferInstance, symmMM1System, 1 / 2, 1 / 2,
-   symmRouting, symmRouting, 0, inferInstance, by norm_num, by norm_num, by norm_num,
-   symmRouting_feasible,
-   fun j => by rw [symmRouting_aggLoad j]; norm_num [symmMM1System],
-   symmRouting_sourceFeasible⟩
+    (∃ (I J : Type) (_ : Fintype I) (_ : Fintype J) (_ : Nonempty J)
+      (sys : CongestionSystem I J) (δ_s : ℝ) (η γ : ℕ → ℝ) (x₀ : I → J → ℝ) (p₀ : J → ℝ)
+      (x : ℕ → I → J → ℝ) (p : ℕ → J → ℝ) (x_br : ℕ → I → J → ℝ) (_ : ℕ) (_ : J),
+      0 < δ_s ∧ (∀ t : ℕ, 0 < η t ∧ η t ≤ 1) ∧ (∀ t : ℕ, 0 < γ t ∧ γ t ≤ 1) ∧
+        Feasible sys x₀ ∧ (∀ j : J, aggLoad x₀ j ≤ sys.serverCap j - δ_s) ∧
+        IsAlgTrajectory sys δ_s η γ x₀ p₀ x p x_br) ∧
+    (∃ (I J : Type) (_ : Fintype I) (_ : Fintype J) (_ : Nonempty J)
+      (sys : CongestionSystem I J) (δ_s : ℝ) (η γ : ℕ → ℝ) (x₀ : I → J → ℝ) (p₀ : J → ℝ)
+      (x : ℕ → I → J → ℝ) (p : ℕ → J → ℝ) (x_br : ℕ → I → J → ℝ) (t : ℕ) (j : J),
+      0 < δ_s ∧ (∀ t : ℕ, 0 < η t ∧ η t ≤ 1) ∧ (∀ t : ℕ, 0 < γ t ∧ γ t ≤ 1) ∧
+        Feasible sys x₀ ∧ (∀ j : J, aggLoad x₀ j ≤ sys.serverCap j - δ_s) ∧
+        IsAlgTrajectory sys δ_s η γ x₀ p₀ x p x_br ∧
+        aggLoad (x_br t) j - aggLoad (x t) j ≤ 0) :=
+  ⟨⟨Fin 2, Fin 2, inferInstance, inferInstance, inferInstance, symmMM1System, 1 / 2,
+    fun _ => 1 / 2, fun _ => 1 / 2, symmRouting, symmPrice,
+    fun _ => symmRouting, fun _ => symmPrice, fun _ => symmRouting, 0, 0,
+    by norm_num, fun _ => by norm_num, fun _ => by norm_num, symmRouting_feasible,
+    fun j => by rw [symmRouting_aggLoad j]; norm_num [symmMM1System], symm_algTrajectory⟩,
+   ⟨Fin 2, Fin 2, inferInstance, inferInstance, inferInstance, symmMM1System, 1 / 2,
+    fun _ => 1 / 2, fun _ => 1 / 2, symmRouting, symmPrice,
+    fun _ => symmRouting, fun _ => symmPrice, fun _ => symmRouting, 0, 0,
+    by norm_num, fun _ => by norm_num, fun _ => by norm_num, symmRouting_feasible,
+    fun j => by rw [symmRouting_aggLoad j]; norm_num [symmMM1System], symm_algTrajectory,
+    by simp⟩⟩
 
 /-- Witness for `FixedPointOptStatement` (Proposition 1):
     explicit 2-source, 2-server symmetric M/M/1 fixed point satisfying both `FixedPointKKT`

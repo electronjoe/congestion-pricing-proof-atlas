@@ -152,4 +152,16 @@ noncomputable def algCommonStep {I J : Type} [Fintype I] [Fintype J] [Nonempty J
 def algNextRouting {I J : Type} (η s : ℝ) (x x_br : I → J → ℝ) (i : I) (j : J) : ℝ :=
   (1 - η * s) * x i j + (η * s) * x_br i j
 
+/-- Coupled Algorithm 1 trajectory predicate (Steps 1–4) starting from `(x₀, p₀)`. -/
+def IsAlgTrajectory {I J : Type} [Fintype I] [Fintype J] [Nonempty J]
+    (sys : CongestionSystem I J) (δ_s : ℝ) (η γ : ℕ → ℝ)
+    (x₀ : I → J → ℝ) (p₀ : J → ℝ)
+    (x : ℕ → I → J → ℝ) (p : ℕ → J → ℝ) (x_br : ℕ → I → J → ℝ) : Prop :=
+  x 0 = x₀ ∧ p 0 = p₀ ∧
+  ∀ t : ℕ,
+    (∀ j : J, p (t + 1) j = (1 - γ t) * p t j + γ t * marginalServerCost sys j (aggLoad (x t) j)) ∧
+    (∀ i : I, IsSourceBestResponse sys (p (t + 1)) i (x_br t i)) ∧
+    (x (t + 1) = algNextRouting (η t)
+      (algCommonStep sys.serverCap δ_s (η t) (x t) (x_br t)) (x t) (x_br t))
+
 end CongestionPricing

@@ -80,12 +80,12 @@
   ],
   "input_scope": "module-closure",
   "checked_inputs": {
-    "Assembly.lean": "430161095a0a52eeb340041612de02effd72d686394faf61f1742b1458695775",
+    "Assembly.lean": "79d2fa3f86aa59c955af9f589b5a45f5c78e5d07e12e6fea7ad567dc0c973e76",
     "AssemblyContract.lean": "cd8e8c421071397c86d0121459a1b2a877d63e4f9fe6f3439d19dd4e2affb6e6",
     "Examples.lean": "d27386d05d71673fe3307e68d3bdca816c5fe033250e5f1da7524cde2adfb238",
-    "Examples/MM1Witness.lean": "a144b827c4fc2edc0b727293de3e4aa1da56699d246cae9579a0382f3ff643fb",
+    "Examples/MM1Witness.lean": "cb44cdb78c0ca21f884af5c69aa9b69c223d10c6be73d3304609f3b6c8dc94b6",
     "Prelude.lean": "697c749864ec8ff57e028d69a01721d3b4b267691cbc71d0a3875948c47144af",
-    "Proofs/AlgFeasibility.lean": "a602f50d9c9fd646325898088bb84a3a4f1ee45f46a8fe4b6522e5cba48c8bd5",
+    "Proofs/AlgFeasibility.lean": "7f61b8eb6791e55e5ee680ef8b6e2acd3e390db6b14fe0b870668646a407eb76",
     "Proofs/Convexity.lean": "cac4df78de14e319319c5e78ee659e90b240bc66015f07db98d3be23dd1b935d",
     "Proofs/Existence.lean": "8134299de0a81f32cced4416497428666fc6d888ad6b707f62af3ed1df517e01",
     "Proofs/FixedPointOpt.lean": "acee5ba995225c425018f046316eb770d435335540bc1398b93ebdcd12f6638b",
@@ -94,13 +94,13 @@
     "Routine.lean": "98f2b437b528dc4d9ad7e9093be0e53c56b3170d8766524535269a664b6d332c",
     "Routine/DelayAnalysis.lean": "ed5c51386d3ccd405a716590d4fa50f2a7354c8cee2cb3893e54f6ea90a15837",
     "Statements.lean": "572f1069a7a048d6967cf39e5f414920717ca6d2bfd23fb1f577524afcecff53",
-    "Statements/Claims.lean": "4f71af152cd67183695b190be5b2a54a4dfbd5d824c3f9fad2e359a0dc392bb9",
-    "Statements/Model.lean": "f9a6767774c43fc7153b0744e3213762bf7e24de6d34a6e1443e0f925f0dad40",
+    "Statements/Claims.lean": "6550bb87eec4b32f031401317d57eeca6c959d1e3d9b241fed04503becadd5db",
+    "Statements/Model.lean": "ab93a03c63b0e6cbaf0e9556d55a3c58fd1ef59468fec0f0c6f16f3d5d5f2648",
     "lake-manifest.json": "a396645e91ecd1e939ec7ca7b4a8162d41b3ab2d548ae13f1c41ea5db07d8b60",
     "lakefile.toml": "be8da98bb202be5033907d40577863ca397107b158d5e60d67ea1a9a909b1820",
     "lean-toolchain": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71"
   },
-  "checked_lean_loc": 255,
+  "checked_lean_loc": 590,
   "statements": [
     "Statements"
   ],
@@ -114,19 +114,31 @@
     "Routine.DelayAnalysis"
   ],
   "used_local_theorems": [
+    "CongestionPricing.CongestionSystem.accessDelay_valid",
+    "CongestionPricing.DelayAssumptions.cap_pos",
+    "CongestionPricing.DelayAssumptions.continuousOn",
+    "CongestionPricing.DelayAssumptions.strictMonoOn",
+    "CongestionPricing.DelayAssumptions.tendsto_atTop",
     "CongestionPricing.Proofs.alg_feasibility_proved",
-    "CongestionPricing.Proofs.alg_feasibility_proved._simp_1_1"
+    "CongestionPricing.Proofs.alg_one_step_feasible",
+    "CongestionPricing.Proofs.alg_one_step_feasible._simp_1_1",
+    "CongestionPricing.Proofs.exists_sourceBestResponse",
+    "CongestionPricing.Routine.mul_bddBelow_on_Ico",
+    "CongestionPricing.Routine.mul_tendsto_atTop_of_tendsto_atTop",
+    "_private.Proofs.AlgFeasibility.0.CongestionPricing.Proofs.exists_interior_bound"
   ],
   "used_local_statements": [
     "CongestionPricing.DelayAssumptions",
     "CongestionPricing.Feasible",
+    "CongestionPricing.IsAlgTrajectory",
+    "CongestionPricing.IsSourceBestResponse",
     "CongestionPricing.SourceFeasible"
   ],
-  "reachable_local_defs": 12,
-  "reachable_local_theorems": 2,
+  "reachable_local_defs": 19,
+  "reachable_local_theorems": 12,
   "statement": {
     "expected": "CongestionPricing.Statements.AlgFeasibilityStatement",
-    "sha256": "8bbfc9fab585739254ae2cdef36bab633b515a91fc7242e124719be1ae2ff7a5",
+    "sha256": "f7d1386420f233646c626ec6d1d43698058632ec4911feac365035fd55c40b01",
     "constants": [
       {
         "name": "CongestionPricing.CongestionSystem",
@@ -151,6 +163,17 @@
         "pp_no_notation": "{I J : Type} \u2192 [inst : Fintype I] \u2192 [inst_1 : Fintype J] \u2192 CongestionPricing.CongestionSystem I J \u2192 I \u2192 J \u2192 Real := fun I J [Fintype I] [Fintype J] self => self.2"
       },
       {
+        "name": "CongestionPricing.CongestionSystem.accessDelay",
+        "file": "Statements/Model.lean",
+        "lines": [
+          24,
+          24
+        ],
+        "sha256": "3877c88d127f153faf5248456cdb1bdfb2660163fc06c21f32792398a2138688",
+        "noncomputable": false,
+        "pp_no_notation": "{I J : Type} \u2192 [inst : Fintype I] \u2192 [inst_1 : Fintype J] \u2192 CongestionPricing.CongestionSystem I J \u2192 I \u2192 J \u2192 Real \u2192 Real := fun I J [Fintype I] [Fintype J] self => self.4"
+      },
+      {
         "name": "CongestionPricing.CongestionSystem.mk",
         "file": "Statements/Model.lean",
         "lines": [
@@ -171,6 +194,17 @@
         "sha256": "9abecc878933055a12cc8aa2cbae5cf173edf9a7757d5ec32de047c2b6e859d4",
         "noncomputable": false,
         "pp_no_notation": "{I J : Type} \u2192 [inst : Fintype I] \u2192 [inst_1 : Fintype J] \u2192 CongestionPricing.CongestionSystem I J \u2192 J \u2192 Real := fun I J [Fintype I] [Fintype J] self => self.3"
+      },
+      {
+        "name": "CongestionPricing.CongestionSystem.serverDelay",
+        "file": "Statements/Model.lean",
+        "lines": [
+          25,
+          25
+        ],
+        "sha256": "bb8ed4fca78c657474bb02ce2c84ed3138ab323f75513ea8458ec0ad847c4836",
+        "noncomputable": false,
+        "pp_no_notation": "{I J : Type} \u2192 [inst : Fintype I] \u2192 [inst_1 : Fintype J] \u2192 CongestionPricing.CongestionSystem I J \u2192 J \u2192 Real \u2192 Real := fun I J [Fintype I] [Fintype J] self => self.5"
       },
       {
         "name": "CongestionPricing.CongestionSystem.srcRate",
@@ -217,6 +251,28 @@
         "pp_no_notation": "{I J : Type} \u2192\n  [inst : Fintype I] \u2192 [inst_1 : Fintype J] \u2192 CongestionPricing.CongestionSystem I J \u2192 (I \u2192 J \u2192 Real) \u2192 Prop := fun {I J} [Fintype I] [Fintype J] sys x =>\n  And (\u2200 (i : I), CongestionPricing.SourceFeasible sys i (x i))\n    (\u2200 (j : J), LT.lt (CongestionPricing.aggLoad x j) (sys.serverCap j))"
       },
       {
+        "name": "CongestionPricing.IsAlgTrajectory",
+        "file": "Statements/Model.lean",
+        "lines": [
+          155,
+          165
+        ],
+        "sha256": "f7975d5a646c60b211eae58d36e062acbbb3e919fa27cc7829e7f9ef22f0a47b",
+        "noncomputable": false,
+        "pp_no_notation": "{I J : Type} \u2192\n  [inst : Fintype I] \u2192\n    [inst_1 : Fintype J] \u2192\n      [Nonempty J] \u2192\n        CongestionPricing.CongestionSystem I J \u2192\n          Real \u2192\n            (Nat \u2192 Real) \u2192\n              (Nat \u2192 Real) \u2192\n                (I \u2192 J \u2192 Real) \u2192 (J \u2192 Real) \u2192 (Nat \u2192 I \u2192 J \u2192 Real) \u2192 (Nat \u2192 J \u2192 Real) \u2192 (Nat \u2192 I \u2192 J \u2192 Real) \u2192 Prop := fun {I J} [Fintype I] [Fintype J] [Nonempty J] sys \u03b4_s \u03b7 \u03b3 x\u2080 p\u2080 x p x_br =>\n  And (Eq (x 0) x\u2080)\n    (And (Eq (p 0) p\u2080)\n      (\u2200 (t : Nat),\n        And\n          (\u2200 (j : J),\n            Eq (p (HAdd.hAdd t 1) j)\n              (HAdd.hAdd (HMul.hMul (HSub.hSub 1 (\u03b3 t)) (p t j))\n                (HMul.hMul (\u03b3 t) (CongestionPricing.marginalServerCost sys j (CongestionPricing.aggLoad (x t) j)))))\n          (And (\u2200 (i : I), CongestionPricing.IsSourceBestResponse sys (p (HAdd.hAdd t 1)) i (x_br t i))\n            (Eq (x (HAdd.hAdd t 1))\n              (CongestionPricing.algNextRouting (\u03b7 t)\n                (CongestionPricing.algCommonStep sys.serverCap \u03b4_s (\u03b7 t) (x t) (x_br t)) (x t) (x_br t))))))"
+      },
+      {
+        "name": "CongestionPricing.IsSourceBestResponse",
+        "file": "Statements/Model.lean",
+        "lines": [
+          105,
+          109
+        ],
+        "sha256": "b749da81894be9cd3b488f4f53599fb986fe7b4998f7c2b505fe4639d03ad3dd",
+        "noncomputable": false,
+        "pp_no_notation": "{I J : Type} \u2192\n  [inst : Fintype I] \u2192\n    [inst_1 : Fintype J] \u2192 CongestionPricing.CongestionSystem I J \u2192 (J \u2192 Real) \u2192 I \u2192 (J \u2192 Real) \u2192 Prop := fun {I J} [Fintype I] [Fintype J] sys p i xi =>\n  And (CongestionPricing.SourceFeasible sys i xi)\n    (\u2200 (yi : J \u2192 Real),\n      CongestionPricing.SourceFeasible sys i yi \u2192\n        LE.le (CongestionPricing.sourceObj sys p i xi) (CongestionPricing.sourceObj sys p i yi))"
+      },
+      {
         "name": "CongestionPricing.SourceFeasible",
         "file": "Statements/Model.lean",
         "lines": [
@@ -232,11 +288,11 @@
         "file": "Statements/Claims.lean",
         "lines": [
           60,
-          76
+          85
         ],
-        "sha256": "b38fbc24a610690d0e24275e8bfd26c5f6ab9683587afc26ea484d174cd4fb16",
+        "sha256": "c61beb8156e55ca8a37c03994419cf44cb4f2b06758636d6377afed9105162d6",
         "noncomputable": false,
-        "pp_no_notation": "Prop := \u2200 {I J : Type} [inst : Fintype I] [inst_1 : Fintype J] [inst_2 : Nonempty J]\n  (sys : CongestionPricing.CongestionSystem I J) (\u03b4_s \u03b7 : Real) (x x_br : I \u2192 J \u2192 Real),\n  LT.lt 0 \u03b4_s \u2192\n    LT.lt 0 \u03b7 \u2192\n      LE.le \u03b7 1 \u2192\n        CongestionPricing.Feasible sys x \u2192\n          (\u2200 (j : J), LE.le (CongestionPricing.aggLoad x j) (HSub.hSub (sys.serverCap j) \u03b4_s)) \u2192\n            (\u2200 (i : I), CongestionPricing.SourceFeasible sys i (x_br i)) \u2192\n              have s := CongestionPricing.algCommonStep sys.serverCap \u03b4_s \u03b7 x x_br;\n              have x_next := CongestionPricing.algNextRouting \u03b7 s x x_br;\n              And (LE.le 0 s)\n                (And (LE.le s 1)\n                  (And (CongestionPricing.Feasible sys x_next)\n                    (\u2200 (j : J), LE.le (CongestionPricing.aggLoad x_next j) (HSub.hSub (sys.serverCap j) \u03b4_s))))"
+        "pp_no_notation": "Prop := \u2200 {I J : Type} [inst : Fintype I] [inst_1 : Fintype J] [inst_2 : Nonempty J]\n  (sys : CongestionPricing.CongestionSystem I J) (\u03b4_s : Real) (\u03b7 \u03b3 : Nat \u2192 Real) (x\u2080 : I \u2192 J \u2192 Real) (p\u2080 : J \u2192 Real),\n  LT.lt 0 \u03b4_s \u2192\n    (\u2200 (t : Nat), And (LT.lt 0 (\u03b7 t)) (LE.le (\u03b7 t) 1)) \u2192\n      (\u2200 (t : Nat), And (LT.lt 0 (\u03b3 t)) (LE.le (\u03b3 t) 1)) \u2192\n        CongestionPricing.Feasible sys x\u2080 \u2192\n          (\u2200 (j : J), LE.le (CongestionPricing.aggLoad x\u2080 j) (HSub.hSub (sys.serverCap j) \u03b4_s)) \u2192\n            And\n              (Exists fun x =>\n                Exists fun p => Exists fun x_br => CongestionPricing.IsAlgTrajectory sys \u03b4_s \u03b7 \u03b3 x\u2080 p\u2080 x p x_br)\n              (\u2200 (x : Nat \u2192 I \u2192 J \u2192 Real) (p : Nat \u2192 J \u2192 Real) (x_br : Nat \u2192 I \u2192 J \u2192 Real),\n                CongestionPricing.IsAlgTrajectory sys \u03b4_s \u03b7 \u03b3 x\u2080 p\u2080 x p x_br \u2192\n                  \u2200 (t : Nat),\n                    have s := CongestionPricing.algCommonStep sys.serverCap \u03b4_s (\u03b7 t) (x t) (x_br t);\n                    And (LE.le 0 s)\n                      (And (LE.le s 1)\n                        (And (CongestionPricing.Feasible sys (x t))\n                          (And (\u2200 (j : J), LE.le (CongestionPricing.aggLoad (x t) j) (HSub.hSub (sys.serverCap j) \u03b4_s))\n                            (\u2200 (j : J),\n                              LE.le\n                                  (HSub.hSub (CongestionPricing.aggLoad (x_br t) j) (CongestionPricing.aggLoad (x t) j))\n                                  0 \u2192\n                                LE.le (CongestionPricing.aggLoad (x (HAdd.hAdd t 1)) j)\n                                  (CongestionPricing.aggLoad (x t) j))))))"
       },
       {
         "name": "CongestionPricing.aggLoad",
@@ -281,6 +337,28 @@
         "sha256": "3c24bdc251bf75c50040de0cbe1f98f94bd4423d0e21d291e3b9dee2277bfedc",
         "noncomputable": true,
         "pp_no_notation": "Real \u2192 Real \u2192 Real \u2192 Real \u2192 Real \u2192 Real := fun \u03bc_j \u03b4_s \u039b_j \u03b7 \u0394_j => ite (LE.le \u0394_j 0) 1 (min 1 (HDiv.hDiv (HSub.hSub (HSub.hSub \u03bc_j \u03b4_s) \u039b_j) (HMul.hMul \u03b7 \u0394_j)))"
+      },
+      {
+        "name": "CongestionPricing.marginalServerCost",
+        "file": "Statements/Model.lean",
+        "lines": [
+          59,
+          62
+        ],
+        "sha256": "b9830c47a7b5904ca1cbc999909b831f703f74bda92e9a797b63087276183616",
+        "noncomputable": true,
+        "pp_no_notation": "{I J : Type} \u2192 [inst : Fintype I] \u2192 [inst_1 : Fintype J] \u2192 CongestionPricing.CongestionSystem I J \u2192 J \u2192 Real \u2192 Real := fun {I J} [Fintype I] [Fintype J] sys j r => HAdd.hAdd (sys.serverDelay j r) (HMul.hMul r (deriv (sys.serverDelay j) r))"
+      },
+      {
+        "name": "CongestionPricing.sourceObj",
+        "file": "Statements/Model.lean",
+        "lines": [
+          100,
+          103
+        ],
+        "sha256": "a924ee6f54ff5bbbccb325695574db504748e9371d646bdb202370912f686cad",
+        "noncomputable": false,
+        "pp_no_notation": "{I J : Type} \u2192\n  [inst : Fintype I] \u2192\n    [inst_1 : Fintype J] \u2192 CongestionPricing.CongestionSystem I J \u2192 (J \u2192 Real) \u2192 I \u2192 (J \u2192 Real) \u2192 Real := fun {I J} [Fintype I] [Fintype J] sys p i xi =>\n  Finset.univ.sum fun j => HAdd.hAdd (HMul.hMul (xi j) (sys.accessDelay i j (xi j))) (HMul.hMul (p j) (xi j))"
       }
     ]
   },
@@ -303,11 +381,20 @@
       ],
       "construct": "HDiv.hDiv",
       "type": "\u211d"
+    },
+    {
+      "constant": "CongestionPricing.marginalServerCost",
+      "file": "Statements/Model.lean",
+      "lines": [
+        59,
+        62
+      ],
+      "construct": "deriv"
     }
   ],
   "hypotheses": {
     "declaration": "CongestionPricing.Examples.witness_alg_feasibility",
-    "proposition": "\u2203 I J inst inst_1 sys \u03b4_s \u03b7 x x_br j,\n  Nonempty J \u2227\n    0 < \u03b4_s \u2227\n      0 < \u03b7 \u2227\n        \u03b7 \u2264 1 \u2227\n          CongestionPricing.Feasible sys x \u2227\n            (\u2200 (j : J), CongestionPricing.aggLoad x j \u2264 sys.serverCap j - \u03b4_s) \u2227\n              \u2200 (i : I), CongestionPricing.SourceFeasible sys i (x_br i)",
+    "proposition": "(\u2203 I J inst inst_1,\n    \u2203 (inst_2 : Nonempty J),\n      \u2203 sys \u03b4_s \u03b7 \u03b3 x\u2080 p\u2080 x p x_br t j,\n        0 < \u03b4_s \u2227\n          (\u2200 (t : \u2115), 0 < \u03b7 t \u2227 \u03b7 t \u2264 1) \u2227\n            (\u2200 (t : \u2115), 0 < \u03b3 t \u2227 \u03b3 t \u2264 1) \u2227\n              CongestionPricing.Feasible sys x\u2080 \u2227\n                (\u2200 (j : J), CongestionPricing.aggLoad x\u2080 j \u2264 sys.serverCap j - \u03b4_s) \u2227\n                  CongestionPricing.IsAlgTrajectory sys \u03b4_s \u03b7 \u03b3 x\u2080 p\u2080 x p x_br) \u2227\n  \u2203 I J inst inst_1,\n    \u2203 (inst_2 : Nonempty J),\n      \u2203 sys \u03b4_s \u03b7 \u03b3 x\u2080 p\u2080 x p x_br t j,\n        0 < \u03b4_s \u2227\n          (\u2200 (t : \u2115), 0 < \u03b7 t \u2227 \u03b7 t \u2264 1) \u2227\n            (\u2200 (t : \u2115), 0 < \u03b3 t \u2227 \u03b3 t \u2264 1) \u2227\n              CongestionPricing.Feasible sys x\u2080 \u2227\n                (\u2200 (j : J), CongestionPricing.aggLoad x\u2080 j \u2264 sys.serverCap j - \u03b4_s) \u2227\n                  CongestionPricing.IsAlgTrajectory sys \u03b4_s \u03b7 \u03b3 x\u2080 p\u2080 x p x_br \u2227\n                    CongestionPricing.aggLoad (x_br t) j - CongestionPricing.aggLoad (x t) j \u2264 0",
     "axioms": [
       "propext",
       "Classical.choice",
@@ -315,8 +402,8 @@
     ],
     "file": "Examples/MM1Witness.lean",
     "lines": [
-      195,
-      206
+      208,
+      233
     ]
   }
 }

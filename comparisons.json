@@ -1,0 +1,523 @@
+{
+  "claim:convexity": {
+    "paper_reading": "Under the Section III system and delay model, let I = {1,...,m} be a finite set of traffic sources with fixed offered rates lambda_i > 0, and J = {1,...,n} be a finite set of service nodes with finite service capacities mu_j > 0 and finite access capacities mu_{ij} > 0 for all (i,j) in I x J. Assume each access delay D_{ij} : [0, mu_{ij}) -> R and each service-node delay D_j : [0, mu_j) -> R is continuous, twice-differentiable, strictly increasing, and convex on its domain (with lim_{x -> mu_{ij}^-} D_{ij}(x) = +infty and lim_{x -> mu_j^-} D_j(x) = +infty also assumed in Section III). Define aggregate loads Lambda_j = sum_{i in I} lambda_{ij}, end-to-end delays D_tilde_{ij}(lambda) = D_{ij}(lambda_{ij}) + D_j(Lambda_j), and the flow-weighted objective F(lambda) = sum_{i in I} sum_{j in J} lambda_{ij} D_tilde_{ij}(lambda) over the feasible set F = {lambda in R^{I x J} : forall i, sum_{j in J} lambda_{ij} = lambda_i; forall i,j, 0 <= lambda_{ij} < mu_{ij}; forall j, sum_{i in I} lambda_{ij} < mu_j} (assumed nonempty in Section III-C). Then F decomposes separably as F(lambda) = sum_{i,j} lambda_{ij} D_{ij}(lambda_{ij}) + sum_j Lambda_j D_j(Lambda_j), the scalar flow-weighted terms g_{ij}(x) = x D_{ij}(x) and g_j(x) = x D_j(x) are convex on [0, mu_{ij}) and [0, mu_j) respectively via g''(x) = 2 D'(x) + x D''(x) >= 0, the feasible set F is convex, and the objective F is convex on F.\n\nObligation inventory:\nC1 (Inherited system parameters): Finite index sets I = {1,...,m}, J = {1,...,n}; forall i in I, lambda_i > 0; forall (i,j) in I x J, mu_{ij} > 0; forall j in J, mu_j > 0.\nC2 (Inherited delay-function regularity): For all (i,j), D_{ij} is continuous, twice-differentiable, strictly increasing, and convex on [0, mu_{ij}) (hence D'_{ij}(x) >= 0 and D''_{ij}(x) >= 0); for all j, D_j is continuous, twice-differentiable, strictly increasing, and convex on [0, mu_j) (hence D'_j(x) >= 0 and D''_j(x) >= 0). (Section III also assumes capacity blow-up and nonemptiness of F, though convexity itself does not require them.)\nC3 (Objective decomposition, Eq. (9)): For all lambda with Lambda_j = sum_{i in I} lambda_{ij}, F(lambda) = sum_{i in I} sum_{j in J} lambda_{ij} (D_{ij}(lambda_{ij}) + D_j(Lambda_j)) = sum_{i in I} sum_{j in J} lambda_{ij} D_{ij}(lambda_{ij}) + sum_{j in J} Lambda_j D_j(Lambda_j).\nC4 (Second-derivative and scalar convexity of g_{ij} and g_j): For every (i,j) and x in [0, mu_{ij}), g_{ij}(x) := x D_{ij}(x) satisfies g''_{ij}(x) = 2 D'_{ij}(x) + x D''_{ij}(x) >= 0 and g_{ij} is convex on [0, mu_{ij}); for every j and x in [0, mu_j), g_j(x) := x D_j(x) satisfies g''_j(x) = 2 D'_j(x) + x D''_j(x) >= 0 and g_j is convex on [0, mu_j). (Note: the manuscript states 'for x >= 0' and then writes 'convex on x < mu_{ij}' / 'x < mu_j', meaning the nonnegative domains [0, mu_{ij}) and [0, mu_j).)\nC5 (Convexity of access and service components): The access-delay sum lambda |-> sum_{i,j} g_{ij}(lambda_{ij}) is convex in lambda; each aggregate load lambda |-> Lambda_j = sum_i lambda_{ij} is affine (linear), so each composition lambda |-> g_j(Lambda_j) is convex in lambda.\nC6 (Objective convexity): The total objective F(lambda) is convex in lambda over the feasible set F.\nC7 (Feasible-set convexity): The feasible set F defined by flow conservation (Eq. (5)), nonnegativity (Eq. (6)), and strict capacity/stability constraints (Eq. (7)-(8)) is a convex subset of R^{I x J}.",
+    "paper_refs": "manuscript/tex/main.tex:305-350 (Section III-A & III-B, Eq. (1)-(3)); manuscript/tex/main.tex:360-375 (Section III-C, Eq. (4)-(8)); manuscript/tex/main.tex:385-421 (Section IV-A, Convexity and Existence); manuscript/tex/main.tex:387-399 (Eq. (9), eq:objective_decomposition)",
+    "lean_reading": "For any finite types I and J and any CongestionSystem sys over (I, J)—consisting of positive source arrival rates srcRate_i > 0 (i in I), access capacities accessCap_{ij} > 0, server capacities serverCap_j > 0, access delay functions D_{ij} : R -> R, and server delay functions D_j : R -> R, where each D_{ij} (resp. D_j) satisfies DelayAssumptions on the open half-line (-inf, accessCap_{ij}) (resp. (-inf, serverCap_j)): positive capacity, continuous, differentiable, with differentiable first derivative (twice differentiable, not necessarily C^2), strictly increasing, convex on (-inf, mu), and diverging to +inf as r approaches mu from below—five statements hold simultaneously: (1) For every allocation matrix x : I -> J -> R (unrestricted), the flow-weighted total delay F(x) = sum_{i in I} sum_{j in J} x_{ij} (D_{ij}(x_{ij}) + D_j(Lambda_j(x))) decomposes as sum_{i in I} sum_{j in J} g_{ij}(x_{ij}) + sum_{j in J} g_j(Lambda_j(x)), where Lambda_j(x) = sum_{i in I} x_{ij}, g_{ij}(r) = r * D_{ij}(r), and g_j(r) = r * D_j(r). (2) For every i in I and j in J, g_{ij} is convex on the half-open interval [0, accessCap_{ij}). (3) For every j in J, g_j is convex on [0, serverCap_j). (4) The feasible set {x : I -> J -> R | Feasible sys x}—defined by sum_{j in J} x_{ij} = srcRate_i, x_{ij} >= 0, x_{ij} < accessCap_{ij} for all i, j, and Lambda_j(x) < serverCap_j for all j—is a convex subset of R^{I x J}. (5) The total delay F is convex on the feasible set {x | Feasible sys x}. Note that DelayAssumptions imposes regularity on (-inf, mu) rather than only [0, mu), and does not require D >= 0; I and J are not required to be nonempty.",
+    "lean_refs": "CongestionPricing.Statements.ConvexityStatement (lean/Statements/Claims.lean:7-20); CongestionPricing.DelayAssumptions (lean/Statements/Model.lean:7-17); CongestionPricing.CongestionSystem (lean/Statements/Model.lean:19-28); CongestionPricing.aggLoad (lean/Statements/Model.lean:30-32); CongestionPricing.e2eDelay (lean/Statements/Model.lean:34-37); CongestionPricing.totalDelay (lean/Statements/Model.lean:39-42); CongestionPricing.accessCost (lean/Statements/Model.lean:44-47); CongestionPricing.serverCost (lean/Statements/Model.lean:49-52); CongestionPricing.SourceFeasible (lean/Statements/Model.lean:64-69); CongestionPricing.Feasible (lean/Statements/Model.lean:71-75); CongestionPricing.Examples.witness_convexity (lean/Examples/MM1Witness.lean:167-174)",
+    "result": "match",
+    "analysis": {
+      "summary": "ConvexityStatement matches the Section IV-A convexity claim of the manuscript across all seven obligations: under the exact standing Section III system and delay assumptions, it proves the separable decomposition Eq. (9) for all routing matrices, scalar convexity of g_{ij} on [0, mu_{ij}) and g_j on [0, mu_j), convexity of the open-stability feasible set F, and convexity of the total flow-weighted delay F(lambda) on F.",
+      "cases": [
+        {
+          "case": "C1 (Inherited system parameters)",
+          "paper": "Finite sets I = {1,...,m} and J = {1,...,n} with src rates lambda_i > 0, access capacities mu_{ij} > 0, and service capacities mu_j > 0 (main.tex:305-317).",
+          "lean": "Arbitrary finite types [Fintype I] [Fintype J] and CongestionSystem I J bundling srcRate_pos : forall i, 0 < srcRate i and cap_pos : 0 < mu inside accessDelay_valid and serverDelay_valid (Statements/Model.lean:11,20-28).",
+          "why": "Finite types I, J (not even requiring nonemptiness) and positivity of all rates and capacities match Section III-A with no added hypotheses.",
+          "kind": "agrees"
+        },
+        {
+          "case": "C2 (Inherited delay-function regularity)",
+          "paper": "D_{ij} and D_j are continuous, twice-differentiable, strictly increasing, and convex 'over the domain lambda_{ij} < mu_{ij}' and 'over the domain Lambda_j < mu_j', diverging to +infty as the argument increases to capacity (main.tex:326, 336).",
+          "lean": "DelayAssumptions mu D assumes continuousOn, differentiableOn, deriv_differentiableOn, strictMonoOn, and convexOn on Set.Iio mu = (-infty, mu), plus tendsto_atTop as r -> mu^- (Statements/Model.lean:10-17); nonemptiness of F is not required.",
+          "why": "Set.Iio mu matches the literal manuscript wording 'over the domain lambda_{ij} < mu_{ij}' (line 326) and 'over the domain Lambda_j < mu_j' (line 336), and keeping an open domain around 0 ensures two-sided derivatives at 0 are well-defined (satisfied by M/M/1 and standard smooth queueing delays). Including tendsto_atTop in CongestionSystem matches the standing Section III-B assumptions ('Under the assumptions in Section III', line 409).",
+          "kind": "agrees"
+        },
+        {
+          "case": "C3 (Objective decomposition, Eq. (9))",
+          "paper": "F(lambda) = sum_{i,j} lambda_{ij} D_{ij}(lambda_{ij}) + sum_j Lambda_j D_j(Lambda_j) where Lambda_j = sum_i lambda_{ij} (main.tex:387-399).",
+          "lean": "Conjunct 1 of ConvexityStatement proves totalDelay sys x = (sum_i sum_j accessCost sys i j (x i j)) + sum_j serverCost sys j (aggLoad x j) for every x : I -> J -> R (Statements/Claims.lean:13-16).",
+          "why": "Exact algebraic identity matching Eq. (9), proved universally over all matrices x without even restricting to Feasible sys x.",
+          "kind": "agrees"
+        },
+        {
+          "case": "C4 (Second-derivative and scalar convexity of g_{ij} and g_j)",
+          "paper": "For x >= 0 (with x < mu_{ij} or x < mu_j), g''(x) = 2 D'(x) + x D''(x) >= 0, so g_{ij}(x) = x D_{ij}(x) is convex on [0, mu_{ij}) and g_j(x) = x D_j(x) is convex on [0, mu_j) (main.tex:401-416).",
+          "lean": "Conjuncts 2 and 3 prove ConvexOn R (Set.Ico 0 (sys.accessCap i j)) (accessCost sys i j) and ConvexOn R (Set.Ico 0 (sys.serverCap j)) (serverCost sys j) (Statements/Claims.lean:17-18).",
+          "why": "Lean states the exact scalar convexity conclusions on the mathematically valid nonnegative domains [0, mu_{ij}) and [0, mu_j) (for x < 0, x D''(x) <= 0 so g(x) = x D(x) need not be convex for general D, which is why line 409 restricts the second-derivative proof to x >= 0). The intermediate calculus formula g''(x) = 2 D'(x) + x D''(x) >= 0 is the proof step deriving these convexity conclusions rather than a separate downstream theorem.",
+          "kind": "agrees"
+        },
+        {
+          "case": "C5 (Convexity of access and service components)",
+          "paper": "The access sum lambda |-> sum_{i,j} g_{ij}(lambda_{ij}) and each affine composition lambda |-> g_j(Lambda_j) are convex in lambda (main.tex:417-418).",
+          "lean": "Subsumed by Conjuncts 2, 3, and 5 of ConvexityStatement together with linearity of aggLoad (Statements/Model.lean:31-32, Statements/Claims.lean:17-20).",
+          "why": "These intermediate composition steps follow immediately from scalar convexity of g_{ij}, g_j (Conjuncts 2-3) and linearity of aggLoad, and serve as the proof bridge to Conjunct 5 (convexity of F on F).",
+          "kind": "agrees"
+        },
+        {
+          "case": "C6 (Objective convexity)",
+          "paper": "The total objective F(lambda) is convex in {lambda_{ij}} over the feasible region F (main.tex:419).",
+          "lean": "Conjunct 5 proves ConvexOn R {x : I -> J -> R | Feasible sys x} (totalDelay sys) (Statements/Claims.lean:20).",
+          "why": "Direct formal match to convexity of F over the open-stability feasible set F.",
+          "kind": "agrees"
+        },
+        {
+          "case": "C7 (Feasible-set convexity)",
+          "paper": "The feasible set F defined by flow conservation, nonnegativity, and strict access/server capacity constraints (Eq. (5)-(8)) is convex (main.tex:421).",
+          "lean": "Conjunct 4 proves Convex R {x : I -> J -> R | Feasible sys x} (Statements/Claims.lean:19, with Feasible in Statements/Model.lean:65-75).",
+          "why": "Feasible encodes Eq. (5)-(8) verbatim and Conjunct 4 directly proves convexity of F.",
+          "kind": "agrees"
+        }
+      ],
+      "scope": "The checked theorem establishes the entire Section IV-A convexity package for any finite CongestionSystem satisfying the standing Section III assumptions (using standard classical axioms and no noncomputable local definitions in the statement). Subtle note on the delay domain: lines 326 and 336 of main.tex literally state regularity 'over the domain lambda_{ij} < mu_{ij}' and 'over the domain Lambda_j < mu_j', which matches Set.Iio mu = (-infty, mu) in DelayAssumptions; if one instead thought of D as defined only on [0, mu), requiring strict monotonicity and convexity on (-infty, mu) additionally forces D'(0) > 0 (satisfied by M/M/1 and any positive-marginal-delay queueing model, and avoiding one-sided derivative issues at 0). Note also that line 416 loosely writes 'g_{ij}(.) is convex on x < mu_{ij}' immediately after deriving g''_{ij}(x) >= 0 'for x >= 0'; Lean's Set.Ico 0 mu accurately captures the true nonnegative convexity domain. witness_convexity (Examples/MM1Witness.lean:167-174) confirms non-vacuity on a non-degenerate 2-source, 2-server symmetric M/M/1 system.",
+      "default_assessments": {
+        "1b745fb2e58ce740cd8e9a8f6a8856fce070e59595c0fe2c8b11346a60b54031": {
+          "status": "justified",
+          "explanation": "In DelayAssumptions (Statements/Model.lean:14), `deriv D` is only constrained on the open set `Set.Iio mu`, where the preceding field `differentiableOn : DifferentiableOn R D (Set.Iio mu)` guarantees `DifferentiableAt R D r` for every `r < mu`. Hence `deriv D r` always equals the genuine derivative on `Set.Iio mu` and never invokes Mathlib's 0 default."
+        }
+      },
+      "advice": "Approve as a match. Optionally, if you wish to tighten manuscript prose in a future revision, line 416 can explicitly say 'convex on [0, mu_{ij})' and '[0, mu_j)' to match the 'for x >= 0' derivation on line 409.",
+      "suggested_feedback": "ConvexityStatement faithfully matches Section IV-A. One minor editorial note for a future manuscript revision: line 416 could state 'convex on 0 <= x < mu_{ij}' (matching line 409's 'for x >= 0') since x D(x) need not be convex for x < 0 under general delay assumptions."
+    },
+    "bindings": {
+      "paper": "cb72371d2c35dfbc63304f75070afdca07aaf57c1a76117ae7415645e37d1154",
+      "statement": "a435ab3f9fd4880688a596cc5598d5b3163dc83ab2a3e5a28ef72a4530d84b72",
+      "expected": "CongestionPricing.Statements.ConvexityStatement",
+      "toolchain": "leanprover/lean4:v4.33.1",
+      "manifest": "a396645e91ecd1e939ec7ca7b4a8162d41b3ab2d548ae13f1c41ea5db07d8b60"
+    }
+  },
+  "claim:existence": {
+    "paper_reading": "Under the Section III system and delay model (finite I = {1,...,m}, J = {1,...,n}; lambda_i > 0; mu_{ij} > 0, mu_j > 0; D_{ij} on [0, mu_{ij}) and D_j on [0, mu_j) continuous, twice-differentiable, strictly increasing, convex, with lim_{x -> mu_{ij}^-} D_{ij}(x) = +infty and lim_{x -> mu_j^-} D_j(x) = +infty, exemplified by M/M/1 delays Eq. (1)-(2); and nonempty open-stability feasible set F), the feasible set F is convex, the flow-weighted terms g_{ij}(lambda_{ij}) = lambda_{ij} D_{ij}(lambda_{ij}) and g_j(Lambda_j) = Lambda_j D_j(Lambda_j) diverge to +infty as lambda_{ij} -> mu_{ij}^- and Lambda_j -> mu_j^- respectively so that every minimizing sequence remains strictly inside the stability region, and therefore the optimization problem Eq. (4) admits a global optimal solution lambda* in F. Because the capacity boundary is excluded and the objective diverges there, any optimum lies strictly in the capacity interior, and since the remaining flow-conservation and nonnegativity constraints are affine, the KKT conditions of Section IV-B are necessary and sufficient for global optimality.\n\nObligation inventory:\nC1 (Inherited system parameters): Finite index sets I = {1,...,m}, J = {1,...,n}; forall i in I, lambda_i > 0; forall (i,j), mu_{ij} > 0; forall j, mu_j > 0.\nC2 (Inherited nonemptiness of feasible domain): The open stability feasible set F = {lambda in R^{I x J} : forall i, sum_j lambda_{ij} = lambda_i; forall i,j, 0 <= lambda_{ij} < mu_{ij}; forall j, sum_i lambda_{ij} < mu_j} is nonempty (Section III-C, line 374).\nC3 (Inherited delay-function and boundary blow-up hypotheses): D_{ij} on [0, mu_{ij}) and D_j on [0, mu_j) are continuous, twice-differentiable, strictly increasing, and convex, and satisfy lim_{x -> mu_{ij}^-} D_{ij}(x) = +infty and lim_{x -> mu_j^-} D_j(x) = +infty (covering M/M/1 models Eq. (1)-(2) as canonical instances).\nC4 (Feasible-set convexity): F is convex.\nC5 (Boundary divergence / coercivity on F): g_{ij}(x) = x D_{ij}(x) -> +infty as x -> mu_{ij}^- and g_j(x) = x D_j(x) -> +infty as x -> mu_j^-, ensuring that any minimizing sequence {lambda^{(k)}} in F stays strictly inside the stability region (bounded away from the capacity boundary lambda_{ij} = mu_{ij} and Lambda_j = mu_j).\nC6 (Existence of a global minimizer): There exists lambda* in F such that forall lambda in F, F(lambda*) <= F(lambda). (Uniqueness is NOT asserted.)\nC7 (Capacity interiority and KKT applicability bridge): Any global minimizer lambda* satisfies the strict capacity inequalities lambda*_{ij} < mu_{ij} (forall i,j) and Lambda*_j < mu_j (forall j); because the remaining equality and nonnegativity constraints are affine, the KKT conditions in Section IV-B are necessary and sufficient for global optimality.",
+    "paper_refs": "manuscript/tex/main.tex:305-350 (Section III-A & III-B, Eq. (1)-(3)); manuscript/tex/main.tex:360-375 (Section III-C, Eq. (4)-(8), nonemptiness assumption at line 374); manuscript/tex/main.tex:421-425 (Section IV-A, Convexity and Existence)",
+    "lean_reading": "For any finite types I and J and any CongestionSystem sys over (I, J) (bundling positive source rates srcRate_i > 0 and DelayAssumptions—including continuity, twice differentiability, strict monotonicity, convexity on (-inf, mu), and divergence to +inf as r -> mu^-—for all access delays D_{ij} and server delays D_j), if there exists at least one feasible allocation x_0 : I -> J -> R satisfying Feasible sys x_0 (i.e., for every i in I: sum_j (x_0)_{ij} = srcRate_i, (x_0)_{ij} >= 0, (x_0)_{ij} < accessCap_{ij}; and for every j in J: sum_i (x_0)_{ij} < serverCap_j), then there exists an allocation x_star : I -> J -> R that is globally optimal (IsGloballyOptimal sys x_star): Feasible sys x_star holds and totalDelay sys x_star <= totalDelay sys y for every y : I -> J -> R satisfying Feasible sys y.",
+    "lean_refs": "CongestionPricing.Statements.ExistenceStatement (lean/Statements/Claims.lean:22-28); CongestionPricing.DelayAssumptions (lean/Statements/Model.lean:7-17); CongestionPricing.CongestionSystem (lean/Statements/Model.lean:19-28); CongestionPricing.aggLoad (lean/Statements/Model.lean:30-32); CongestionPricing.e2eDelay (lean/Statements/Model.lean:34-37); CongestionPricing.totalDelay (lean/Statements/Model.lean:39-42); CongestionPricing.SourceFeasible (lean/Statements/Model.lean:64-69); CongestionPricing.Feasible (lean/Statements/Model.lean:71-75); CongestionPricing.IsGloballyOptimal (lean/Statements/Model.lean:77-80); CongestionPricing.Examples.witness_existence (lean/Examples/MM1Witness.lean:176-180)",
+    "result": "match",
+    "analysis": {
+      "summary": "ExistenceStatement matches the Section IV-A global existence claim: assuming the standing Section III system and delay assumptions (including boundary divergence as load approaches capacity) and nonemptiness of the open stability region F, it proves that a globally optimal routing allocation x_star exists strictly inside F (without claiming uniqueness). Adjacent cross-claim obligations mentioned in lines 421 and 425 (convexity of F and KKT necessity/sufficiency) are formally proved in claim:convexity and claim:kkt_conditions.",
+      "cases": [
+        {
+          "case": "C1 (Inherited system parameters)",
+          "paper": "Finite sets I, J with lambda_i > 0, mu_{ij} > 0, mu_j > 0 (main.tex:305-317).",
+          "lean": "[Fintype I] [Fintype J] and CongestionSystem I J (Statements/Claims.lean:26, Statements/Model.lean:20-28).",
+          "why": "Matches Section III-A with no extra hypotheses.",
+          "kind": "agrees"
+        },
+        {
+          "case": "C2 (Inherited nonemptiness of feasible domain)",
+          "paper": "The open stability domain F is nonempty (main.tex:374).",
+          "lean": "Hypothesis `(exists x_0 : I -> J -> R, Feasible sys x_0)` (Statements/Claims.lean:27).",
+          "why": "Exact formal translation of nonemptiness of the open stability region F.",
+          "kind": "agrees"
+        },
+        {
+          "case": "C3 (Inherited delay-function and boundary blow-up hypotheses)",
+          "paper": "D_{ij} and D_j are continuous, twice-differentiable, strictly increasing, convex over lambda_{ij} < mu_{ij} and Lambda_j < mu_j, with lim_{x -> mu^-} D(x) = +infty (main.tex:326, 336).",
+          "lean": "DelayAssumptions on Set.Iio mu with tendsto_atTop : Filter.Tendsto D (nhdsWithin mu (Set.Iio mu)) Filter.atTop (Statements/Model.lean:10-17).",
+          "why": "Set.Iio mu agrees with the literal domain 'x < mu' in lines 326 and 336, and tendsto_atTop captures the exact left-hand divergence to +infty.",
+          "kind": "agrees"
+        },
+        {
+          "case": "C4 (Feasible-set convexity)",
+          "paper": "The feasible set F is convex (main.tex:421).",
+          "lean": "Proved in claim:convexity (ConvexityStatement conjunct 4, Statements/Claims.lean:19) rather than duplicated inside ExistenceStatement.",
+          "why": "Line 421 sits at the boundary between convexity and existence; this obligation is formally proved in the atlas under claim:convexity for the exact same CongestionSystem and Feasible definitions.",
+          "kind": "agrees"
+        },
+        {
+          "case": "C5 (Boundary divergence / coercivity on F)",
+          "paper": "g_{ij}(lambda_{ij}) and g_j(Lambda_j) diverge as lambda_{ij} -> mu_{ij}^- and Lambda_j -> mu_j^-, keeping minimizing sequences inside the stability region (main.tex:422).",
+          "lean": "Proof mechanism inside ExistenceStatement yielding an interior minimizer x_star in Feasible sys (Statements/Claims.lean:25-28).",
+          "why": "Since mu > 0, tendsto_atTop for D directly implies r * D(r) -> +infty as r -> mu^-, which is the coercivity argument used in line 422 to deduce existence of an optimal solution in F (C6).",
+          "kind": "agrees"
+        },
+        {
+          "case": "C6 (Existence of a global minimizer)",
+          "paper": "The optimization problem Eq. (4) admits a global optimal solution lambda* in F; uniqueness is not claimed (main.tex:423).",
+          "lean": "`exists x_star : I -> J -> R, IsGloballyOptimal sys x_star`, i.e., `Feasible sys x_star` and `forall y, Feasible sys y -> totalDelay sys x_star <= totalDelay sys y` (Statements/Claims.lean:28, Statements/Model.lean:78-80).",
+          "why": "Exact match to global minimizer existence on F without asserting uniqueness.",
+          "kind": "agrees"
+        },
+        {
+          "case": "C7 (Capacity interiority and KKT applicability bridge)",
+          "paper": "Any optimum lies in the capacity interior (lambda*_{ij} < mu_{ij}, Lambda*_j < mu_j), and KKT conditions of Section IV-B are necessary and sufficient for global optimality (main.tex:425).",
+          "lean": "IsGloballyOptimal sys x_star includes Feasible sys x_star (strict capacity inequalities), and KKT necessity and sufficiency is proved in claim:kkt_conditions (KKTConditionsStatement conjunct 1, Statements/Claims.lean:36).",
+          "why": "Capacity interiority is built directly into Feasible sys x_star, while the KKT characterization bridge is proved separately and completely in claim:kkt_conditions.",
+          "kind": "agrees"
+        }
+      ],
+      "scope": "ExistenceStatement guarantees a global minimizer strictly inside the open stability domain F whenever F is nonempty, using only standard classical axioms and no noncomputable local definitions in the statement. As noted on claim:convexity, DelayAssumptions uses Set.Iio mu matching the literal domain 'lambda_{ij} < mu_{ij}' / 'Lambda_j < mu_j' in main.tex:326, 336. witness_existence (Examples/MM1Witness.lean:176-180) proves non-vacuity of the feasibility hypothesis on a non-degenerate 2-source, 2-server symmetric M/M/1 system.",
+      "default_assessments": {
+        "1b745fb2e58ce740cd8e9a8f6a8856fce070e59595c0fe2c8b11346a60b54031": {
+          "status": "justified",
+          "explanation": "In DelayAssumptions (Statements/Model.lean:14), `deriv D` is only referenced on the open set `Set.Iio mu`, where `differentiableOn` already ensures D is differentiable at every point, so the 0 fallback is never reached."
+        }
+      },
+      "advice": "Approve as a match. All hypotheses match Section III and the global-existence conclusion (together with cross-claim coverage of C4 in claim:convexity and the KKT bridge of C7 in claim:kkt_conditions) is completely verified."
+    },
+    "bindings": {
+      "paper": "3bf48012f6063523beb4847f2295fc30ea48d8c286b541155c9270ce34e032ae",
+      "statement": "f469d7a7f67c9c594731d09a175f49f3ed3f21cdcf8bc84c3604aa742950b091",
+      "expected": "CongestionPricing.Statements.ExistenceStatement",
+      "toolchain": "leanprover/lean4:v4.33.1",
+      "manifest": "a396645e91ecd1e939ec7ca7b4a8162d41b3ab2d548ae13f1c41ea5db07d8b60"
+    }
+  },
+  "claim:kkt_conditions": {
+    "paper_reading": "Under the Section III system and delay model (finite I = {1,...,m}, J = {1,...,n}; lambda_i > 0; mu_{ij} > 0, mu_j > 0; D_{ij} on [0, mu_{ij}) and D_j on [0, mu_j) continuous, twice-differentiable, strictly increasing, convex, with capacity blow-up; nonempty feasible set F with strict capacity inequalities lambda_{ij} < mu_{ij} and Lambda_j < mu_j treated as part of the open domain without capacity multipliers), define the Lagrangian L(lambda, alpha, beta) = sum_{i,j} lambda_{ij} D_{ij}(lambda_{ij}) + sum_j Lambda_j D_j(Lambda_j) + sum_i alpha_i (lambda_i - sum_j lambda_{ij}) - sum_{i,j} beta_{ij} lambda_{ij} (Eq. (10)), the marginal access cost C_{ij}(x) = D_{ij}(x) + x D'_{ij}(x) (Eq. (12)), and the marginal SN congestion cost C_j(x) = D_j(x) + x D'_j(x) (Eq. (13)). Then a feasible routing lambda in F is a globally system-optimal solution of Eq. (4) if and only if there exist multipliers alpha in R^I and beta in R^{I x J} satisfying stationarity C_{ij}(lambda_{ij}) + C_j(Lambda_j) - alpha_i - beta_{ij} = 0 (Eq. (11)), dual feasibility beta_{ij} >= 0, and complementary slackness beta_{ij} lambda_{ij} = 0 for all (i,j) in I x J. Equivalently, lambda in F is globally optimal if and only if there exists alpha in R^I such that for all i in I and j in J, C_{ij}(lambda_{ij}) + C_j(Lambda_j) = alpha_i whenever lambda_{ij} > 0, and C_{ij}(lambda_{ij}) + C_j(Lambda_j) >= alpha_i whenever lambda_{ij} = 0 (Eq. (14), Wardrop total-marginal-delay equalization).\n\nObligation inventory:\nC1 (Inherited system parameters and open-domain convention): Finite I = {1,...,m}, J = {1,...,n}; lambda_i > 0; mu_{ij} > 0, mu_j > 0; feasible set F = {lambda : forall i, sum_j lambda_{ij} = lambda_i; forall i,j, 0 <= lambda_{ij} < mu_{ij}; forall j, Lambda_j = sum_i lambda_{ij} < mu_j}, where strict stability constraints are treated as domain restrictions (no capacity multipliers).\nC2 (Inherited delay-function assumptions): D_{ij} on [0, mu_{ij}) and D_j on [0, mu_j) are continuous, twice-differentiable, strictly increasing, and convex, with blow-up at capacity (ensuring convexity of F(lambda) and differentiability on F).\nC3 (Lagrangian definition, Eq. (10)): L(lambda, alpha, beta) = sum_{i,j} lambda_{ij} D_{ij}(lambda_{ij}) + sum_j Lambda_j D_j(Lambda_j) + sum_i alpha_i (lambda_i - sum_j lambda_{ij}) - sum_{i,j} beta_{ij} lambda_{ij} with alpha_i in R (flow conservation) and beta_{ij} >= 0 (nonnegativity).\nC4 (Marginal cost definitions, Eq. (12)-(13)): C_{ij}(lambda_{ij}) := D_{ij}(lambda_{ij}) + lambda_{ij} D'_{ij}(lambda_{ij}) and C_j(Lambda_j) := D_j(Lambda_j) + Lambda_j D'_j(Lambda_j).\nC5 (KKT system, Eq. (11) + dual feasibility + complementary slackness): For lambda in F, there exist alpha in R^I and beta in R^{I x J} such that forall (i,j) in I x J: (i) dL/dlambda_{ij} = C_{ij}(lambda_{ij}) + C_j(Lambda_j) - alpha_i - beta_{ij} = 0, (ii) beta_{ij} >= 0, and (iii) beta_{ij} lambda_{ij} = 0.\nC6 (Equivalence with Wardrop equalization form, Eq. (14)): For lambda in F, existence of (alpha, beta) satisfying C5 is equivalent to existence of alpha in R^I such that forall i in I, forall j in J: (lambda_{ij} > 0 => C_{ij}(lambda_{ij}) + C_j(Lambda_j) = alpha_i) and (lambda_{ij} = 0 => C_{ij}(lambda_{ij}) + C_j(Lambda_j) >= alpha_i).\nC7 (Sufficiency): If lambda in F satisfies C5 (equivalently C6), then lambda is a global minimizer of F over F (forall lambda' in F, F(lambda) <= F(lambda')).\nC8 (Necessity): If lambda in F is a global minimizer of F over F, then lambda satisfies C5 (equivalently C6). Together C7 and C8 give full necessary-and-sufficient characterization.",
+    "paper_refs": "manuscript/tex/main.tex:305-375 (Section III, Eq. (1)-(8)); manuscript/tex/main.tex:425 (Section IV-A, KKT necessity and sufficiency statement); manuscript/tex/main.tex:434-498 (Section IV-B, Lagrangian and KKT Conditions / Total Marginal Delay Equalization); manuscript/tex/main.tex:441-455 (Eq. (10), eq:lagrangian); manuscript/tex/main.tex:459-466 (Eq. (11), eq:stationarity); manuscript/tex/main.tex:477-489 (Eq. (12)-(13), eq:marginal_access_cost, eq:marginal_cost); manuscript/tex/main.tex:491-498 (Eq. (14), eq:wardrop_structure)",
+    "lean_reading": "For any finite types I and J, any CongestionSystem sys over (I, J), and any allocation x : I -> J -> R satisfying Feasible sys x, two equivalences hold: (1) Global optimality (IsGloballyOptimal sys x: Feasible sys x and totalDelay sys x <= totalDelay sys y for all feasible y) is equivalent to CentralizedKKT sys x, which asserts the existence of multipliers alpha : I -> R and beta : I -> J -> R such that for all i in I and j in J: beta_{ij} >= 0 (dual feasibility), beta_{ij} * x_{ij} = 0 (complementary slackness), and C_{ij}(x_{ij}) + C_j(Lambda_j(x)) - alpha_i - beta_{ij} = 0 (stationarity), where C_{ij}(r) = D_{ij}(r) + r * D'_{ij}(r) (marginalAccessCost) and C_j(r) = D_j(r) + r * D'_j(r) (marginalServerCost). (2) CentralizedKKT sys x is equivalent to WardropCondition sys x, which asserts the existence of alpha : I -> R such that for all i in I and j in J: if x_{ij} > 0 then C_{ij}(x_{ij}) + C_j(Lambda_j(x)) = alpha_i, and if x_{ij} = 0 then alpha_i <= C_{ij}(x_{ij}) + C_j(Lambda_j(x)).",
+    "lean_refs": "CongestionPricing.Statements.KKTConditionsStatement (lean/Statements/Claims.lean:30-37); CongestionPricing.DelayAssumptions (lean/Statements/Model.lean:7-17); CongestionPricing.CongestionSystem (lean/Statements/Model.lean:19-28); CongestionPricing.aggLoad (lean/Statements/Model.lean:30-32); CongestionPricing.e2eDelay (lean/Statements/Model.lean:34-37); CongestionPricing.totalDelay (lean/Statements/Model.lean:39-42); CongestionPricing.marginalAccessCost (lean/Statements/Model.lean:54-57); CongestionPricing.marginalServerCost (lean/Statements/Model.lean:59-62); CongestionPricing.SourceFeasible (lean/Statements/Model.lean:64-69); CongestionPricing.Feasible (lean/Statements/Model.lean:71-75); CongestionPricing.IsGloballyOptimal (lean/Statements/Model.lean:77-80); CongestionPricing.CentralizedKKT (lean/Statements/Model.lean:82-89); CongestionPricing.WardropCondition (lean/Statements/Model.lean:91-98); CongestionPricing.Examples.witness_kkt_conditions (lean/Examples/MM1Witness.lean:182-186)",
+    "result": "match",
+    "analysis": {
+      "summary": "KKTConditionsStatement matches Section IV-B completely: for any feasible routing allocation x in F under the Section III model, it proves full biconditional equivalence between global optimality (IsGloballyOptimal), the centralized KKT system (CentralizedKKT: stationarity Eq. (11), dual feasibility, and complementary slackness with no capacity multipliers), and the Wardrop total-marginal-delay equalization form Eq. (14) (WardropCondition).",
+      "cases": [
+        {
+          "case": "C1 (Inherited system parameters and open-domain convention)",
+          "paper": "Finite I, J, positive rates/capacities, and Feasible routing x in F with strict capacity inequalities treated as open domain restrictions without capacity multipliers (main.tex:305-375, 438).",
+          "lean": "[Fintype I] [Fintype J], CongestionSystem I J, and hypothesis `Feasible sys x` with no capacity multipliers in CentralizedKKT (Statements/Claims.lean:34-35, Statements/Model.lean:72-89).",
+          "why": "Exact match to both the Section III model and the open-domain KKT convention (assuming `Feasible sys x` also automatically witnesses nonemptiness of F).",
+          "kind": "agrees"
+        },
+        {
+          "case": "C2 (Inherited delay-function assumptions)",
+          "paper": "D_{ij} and D_j continuous, twice-differentiable, strictly increasing, convex over x < mu, with blow-up at capacity (main.tex:326, 336).",
+          "lean": "DelayAssumptions on Set.Iio mu inside CongestionSystem (Statements/Model.lean:10-17, 27-28).",
+          "why": "Matches the literal domain in lines 326 and 336 and guarantees differentiability at every feasible point x_{ij} < mu_{ij} and Lambda_j < mu_j.",
+          "kind": "agrees"
+        },
+        {
+          "case": "C3 (Lagrangian definition, Eq. (10))",
+          "paper": "Defines L(lambda, alpha, beta) = sum_{i,j} lambda_{ij} D_{ij}(lambda_{ij}) + sum_j Lambda_j D_j(Lambda_j) + sum_i alpha_i (lambda_i - sum_j lambda_{ij}) - sum_{i,j} beta_{ij} lambda_{ij} (main.tex:441-455).",
+          "lean": "Directly encodes the resulting partial derivative dL/dlambda_{ij} = C_{ij}(x_{ij}) + C_j(Lambda_j) - alpha_i - beta_{ij} = 0 in CentralizedKKT (Statements/Model.lean:83-89).",
+          "why": "By the product and chain rules on Eq. (10), dL/dlambda_{ij} equals the exact stationarity expression in CentralizedKKT; the Lagrangian is an auxiliary definition whose sole mathematical role is Eq. (11).",
+          "kind": "agrees"
+        },
+        {
+          "case": "C4 (Marginal cost definitions, Eq. (12)-(13))",
+          "paper": "C_{ij}(x) = D_{ij}(x) + x D'_{ij}(x) and C_j(x) = D_j(x) + x D'_j(x) (main.tex:477-489).",
+          "lean": "marginalAccessCost and marginalServerCost (Statements/Model.lean:55-62).",
+          "why": "Verbatim formalization using Mathlib's `deriv` on R (valid at every feasible point by DelayAssumptions).",
+          "kind": "agrees"
+        },
+        {
+          "case": "C5 (KKT system, Eq. (11) + dual feasibility + complementary slackness)",
+          "paper": "Existence of alpha in R^I and beta in R^{I x J} with C_{ij}(lambda_{ij}) + C_j(Lambda_j) - alpha_i - beta_{ij} = 0, beta_{ij} >= 0, and beta_{ij} lambda_{ij} = 0 for all i, j (main.tex:459-472).",
+          "lean": "CentralizedKKT sys x (Statements/Model.lean:83-89).",
+          "why": "Exact match to all three KKT conditions including signs and quantifier scopes.",
+          "kind": "agrees"
+        },
+        {
+          "case": "C6 (Equivalence with Wardrop equalization form, Eq. (14))",
+          "paper": "For lambda in F, C5 is equivalent to existence of alpha in R^I such that lambda_{ij} > 0 => C_{ij} + C_j = alpha_i and lambda_{ij} = 0 => C_{ij} + C_j >= alpha_i (main.tex:491-498).",
+          "lean": "Conjunct 2: `CentralizedKKT sys x <-> WardropCondition sys x` (Statements/Claims.lean:37, Statements/Model.lean:92-98).",
+          "why": "Exact biconditional match; under Feasible sys x, every x_{ij} satisfies x_{ij} >= 0 so the two cases x_{ij} > 0 and x_{ij} = 0 are exhaustive.",
+          "kind": "agrees"
+        },
+        {
+          "case": "C7 (Sufficiency)",
+          "paper": "If lambda in F satisfies KKT (or Wardrop), then lambda is globally optimal over F (main.tex:425, 472).",
+          "lean": "Backward direction of Conjunct 1 `CentralizedKKT sys x -> IsGloballyOptimal sys x` (and via Conjunct 2, `WardropCondition sys x -> IsGloballyOptimal sys x`) (Statements/Claims.lean:36-37).",
+          "why": "Directly formalizes KKT and Wardrop sufficiency for global optimality over F.",
+          "kind": "agrees"
+        },
+        {
+          "case": "C8 (Necessity)",
+          "paper": "If lambda in F is globally optimal over F, then lambda satisfies KKT (and Wardrop) (main.tex:425, 472).",
+          "lean": "Forward direction of Conjunct 1 `IsGloballyOptimal sys x -> CentralizedKKT sys x` (and via Conjunct 2, `IsGloballyOptimal sys x -> WardropCondition sys x`) (Statements/Claims.lean:36-37).",
+          "why": "Directly formalizes KKT and Wardrop necessity for global optimality over F.",
+          "kind": "agrees"
+        }
+      ],
+      "scope": "KKTConditionsStatement gives the full necessary-and-sufficient KKT and Wardrop characterization of global optimality for any feasible routing allocation. Local definitions marginalAccessCost and marginalServerCost are marked noncomputable solely because Mathlib's `deriv` on R is noncomputable; this does not conflict with the manuscript, which states an analytical optimality characterization rather than a computable procedure. witness_kkt_conditions (Examples/MM1Witness.lean:182-186) verifies non-vacuity on the non-degenerate 2-source, 2-server symmetric M/M/1 system.",
+      "default_assessments": {
+        "1b745fb2e58ce740cd8e9a8f6a8856fce070e59595c0fe2c8b11346a60b54031": {
+          "status": "justified",
+          "explanation": "In DelayAssumptions (Statements/Model.lean:14), `deriv D` is only evaluated on the open set `Set.Iio mu`, where `differentiableOn` ensures D is differentiable at every point, avoiding the 0 fallback."
+        },
+        "4030de223164d032b06edb8680ff14cf7fa2a6ce39dbc907a81dc9f4b248829a": {
+          "status": "justified",
+          "explanation": "In marginalAccessCost (Statements/Model.lean:55-57), `deriv (sys.accessDelay i j) (x i j)` is used under the outer hypothesis `Feasible sys x`, which ensures `x i j < sys.accessCap i j`. By `sys.accessDelay_valid i j`, `accessDelay i j` is differentiable on `Set.Iio (sys.accessCap i j)`, so `deriv` never triggers the 0 default."
+        },
+        "26c331cb6e307dfe60dcef20a76774f02f310ed2a0726b5ae0685560e912a836": {
+          "status": "justified",
+          "explanation": "In marginalServerCost (Statements/Model.lean:60-62), `deriv (sys.serverDelay j) (aggLoad x j)` is used under `Feasible sys x`, which ensures `aggLoad x j < sys.serverCap j`. By `sys.serverDelay_valid j`, `serverDelay j` is differentiable on `Set.Iio (sys.serverCap j)`, so `deriv` never triggers the 0 default."
+        }
+      },
+      "advice": "Approve as a match. Every clause of Section IV-B (stationarity, dual feasibility, complementary slackness, Wardrop equivalence, necessity, and sufficiency) is faithfully proved."
+    },
+    "bindings": {
+      "paper": "b223ecc188616458b3d695fdf0fc5192be1bcaef9ae5fb774c0ae68033954f35",
+      "statement": "e9e1eb7a891a254a8cba7ad2bdf8aaedc02214f627251dd8c954e1d9ac240d29",
+      "expected": "CongestionPricing.Statements.KKTConditionsStatement",
+      "toolchain": "leanprover/lean4:v4.33.1",
+      "manifest": "a396645e91ecd1e939ec7ca7b4a8162d41b3ab2d548ae13f1c41ea5db07d8b60"
+    }
+  },
+  "claim:mm1_br": {
+    "paper_reading": "Fix a source i in I with offered rate lambda_i > 0, a finite nonempty set of service nodes J = {1,...,n}, positive access capacities mu_{ij} > 0 (forall j in J) satisfying local feasibility lambda_i < sum_{j in J} mu_{ij} (inherited from nonemptiness of the global feasible set F in Section III-C), an arbitrary price vector p = {p_j}_{j in J} in R^J, and the M/M/1 access-delay model D_{ij}(x) = 1 / (mu_{ij} - x) on [0, mu_{ij}) (Eq. (1)). Consider source i's separable convex best-response subproblem Eq. (15): minimize sum_{j in J} [lambda_{ij} D_{ij}(lambda_{ij}) + p_j lambda_{ij}] over F_i = {lambda_i in R^J : sum_{j in J} lambda_{ij} = lambda_i, forall j, 0 <= lambda_{ij} < mu_{ij}}. Its KKT conditions yield the closed-form response Eq. (16): lambda_{ij}^{br}(alpha_i; p) = 0 if alpha_i <= p_j + 1/mu_{ij}, and mu_{ij} - sqrt(mu_{ij} / (alpha_i - p_j)) if alpha_i > p_j + 1/mu_{ij}. There exists a unique scalar multiplier alpha_i* in R satisfying flow conservation sum_{j in J} lambda_{ij}^{br}(alpha_i*; p) = lambda_i, and alpha_i* lies strictly above the search starting point alpha_i^{min} = min_{j in J} (p_j + 1/mu_{ij}). Evaluating Eq. (16) at this unique alpha_i* directly satisfies flow conservation, nonnegativity, and strict access capacity without any post-hoc normalization, preserves the exact KKT equalities/inequalities, and yields the (unique) global minimizer of Eq. (15).\n\nObligation inventory:\nC1 (Inherited source/subproblem parameters and local feasibility): Finite nonempty J = {1,...,n}; source rate lambda_i > 0; access capacities mu_{ij} > 0 for all j in J; local capacity feasibility lambda_i < sum_{j in J} mu_{ij} (inherited from F != empty); price vector p in R^J.\nC2 (M/M/1 access-delay model, Eq. (1) & subproblem Eq. (15)): D_{ij}(x) = 1 / (mu_{ij} - x) on [0, mu_{ij}), giving g_{ij}(x) = x / (mu_{ij} - x) and marginal access cost C_{ij}(x) = mu_{ij} / (mu_{ij} - x)^2 with C_{ij}(0) = 1 / mu_{ij}; local objective sum_{j in J} [lambda_{ij} D_{ij}(lambda_{ij}) + p_j lambda_{ij}] minimized over F_i = {x in R^J : sum_j x_j = lambda_i, forall j, 0 <= x_j < mu_{ij}}.\nC3 (Closed-form KKT inversion, Eq. (16)): Define lambda_{ij}^{br}(alpha_i; p) := 0 if alpha_i <= p_j + 1/mu_{ij}, and mu_{ij} - sqrt(mu_{ij}/(alpha_i - p_j)) if alpha_i > p_j + 1/mu_{ij}. For any alpha_i in R and j in J, x = lambda_{ij}^{br}(alpha_i; p) is the unique value in [0, mu_{ij}) satisfying the per-route KKT condition (x > 0 => C_{ij}(x) + p_j = alpha_i) and (x = 0 => C_{ij}(x) + p_j >= alpha_i).\nC4 (Existence and uniqueness of multiplier alpha_i*): There exists a UNIQUE alpha_i* in R such that sum_{j in J} lambda_{ij}^{br}(alpha_i*; p) = lambda_i.\nC5 (Multiplier search lower bound and monotonicity): Letting alpha_i^{min} := min_{j in J} (p_j + 1/mu_{ij}), the aggregate response S_i(alpha) := sum_{j in J} lambda_{ij}^{br}(alpha; p) vanishes for alpha <= alpha_i^{min}, is continuous and strictly increasing on [alpha_i^{min}, +infty) with lim_{alpha -> +infty} S_i(alpha) = sum_{j in J} mu_{ij} > lambda_i, and the unique root satisfies alpha_i* > alpha_i^{min} (justifying starting the multiplier search at alpha_i^{min}).\nC6 (Direct primal feasibility without normalization): The resulting vector lambda_i^{br}(p) := (lambda_{ij}^{br}(alpha_i*; p))_{j in J} satisfies sum_{j in J} lambda_{ij}^{br}(alpha_i*; p) = lambda_i, lambda_{ij}^{br}(alpha_i*; p) >= 0, and lambda_{ij}^{br}(alpha_i*; p) < mu_{ij} for all j in J directly, with no post-hoc normalization.\nC7 (KKT preservation and optimality for Eq. (15)): lambda_i^{br}(p) satisfies the exact KKT conditions of Eq. (15) with multiplier alpha_i*, and is a (in fact the unique) global minimizer of Eq. (15) over F_i.",
+    "paper_refs": "manuscript/tex/main.tex:305-333 (Section III-A & III-B, Eq. (1), eq:mm1_access); manuscript/tex/main.tex:374 (Section III-C, feasibility domain nonemptiness); manuscript/tex/main.tex:521-543 (Section sec:distributed / Source routing update); manuscript/tex/main.tex:524-532 (Eq. (15), eq:source_br); manuscript/tex/main.tex:534-541 (Eq. (16), eq:mm1_br); manuscript/tex/main.tex:800 (Appendix A, item 2)",
+    "lean_reading": "For any finite nonempty type J, any real arrival rate lam_i > 0, any access capacity vector mu_i : J -> R with mu_i(j) > 0 for all j in J and lam_i < sum_{j in J} mu_i(j), and any real price vector p : J -> R (unrestricted in sign), there exists a unique real number alpha (with uniqueness scoped over all five conjuncts below) such that, letting x_br(j) := mm1BestResponse mu_i p alpha j = 0 if alpha <= p(j) + 1/mu_i(j) and mu_i(j) - sqrt(mu_i(j) / (alpha - p(j))) otherwise: (1) min_{j in J} (p(j) + 1/mu_i(j)) < alpha; (2) sum_{j in J} x_br(j) = lam_i; (3) 0 <= x_br(j) for all j in J; (4) x_br(j) < mu_i(j) for all j in J; and (5) for every yi : J -> R satisfying sum_{j in J} yi(j) = lam_i, 0 <= yi(j), and yi(j) < mu_i(j) for all j in J, sum_{j in J} (x_br(j) * (1 / (mu_i(j) - x_br(j))) + p(j) * x_br(j)) <= sum_{j in J} (yi(j) * (1 / (mu_i(j) - yi(j))) + p(j) * yi(j)).",
+    "lean_refs": "CongestionPricing.Statements.MM1BestResponseStatement (lean/Statements/Claims.lean:39-58); CongestionPricing.mm1Delay (lean/Statements/Model.lean:133-135); CongestionPricing.mm1BestResponse (lean/Statements/Model.lean:137-139); CongestionPricing.Examples.witness_mm1_br (lean/Examples/MM1Witness.lean:188-193)",
+    "result": "match",
+    "analysis": {
+      "summary": "MM1BestResponseStatement matches the M/M/1 closed-form best-response characterization (Eq. (15)-(16)): given any finite nonempty set J, lam_i > 0, mu_i > 0 with lam_i < sum_j mu_i(j), and arbitrary real prices p, it establishes existence and uniqueness of the multiplier alpha > min_j (p_j + 1/mu_{ij}) solving conservation directly via Eq. (16), yielding a directly feasible global minimizer of source i's M/M/1 subproblem without normalization.",
+      "cases": [
+        {
+          "case": "C1 (Inherited source/subproblem parameters and local feasibility)",
+          "paper": "Finite nonempty J, lam_i > 0, mu_{ij} > 0, lam_i < sum_j mu_{ij}, and price vector p in R^J (main.tex:305-333, 374, 521-532).",
+          "lean": "[Fintype J] [Nonempty J], `0 < lam_i`, `forall j, 0 < mu_i j`, `lam_i < sum j, mu_i j`, `p : J -> R` (Statements/Claims.lean:45-48).",
+          "why": "Exact parameter and local-feasibility match, with no restriction on the sign of p.",
+          "kind": "agrees"
+        },
+        {
+          "case": "C2 (M/M/1 access-delay model & subproblem Eq. (15))",
+          "paper": "D_{ij}(x) = 1 / (mu_{ij} - x), minimizing sum_j [lambda_{ij} D_{ij}(lambda_{ij}) + p_j lambda_{ij}] over F_i = {sum_j x_j = lambda_i, 0 <= x_j < mu_{ij}} (main.tex:330, 524-532).",
+          "lean": "mm1Delay (mu_i j) r = 1 / (mu_i j - r) and the exact objective/constraint quantifier in Conjunct 5 (Statements/Model.lean:134-135, Statements/Claims.lean:54-58).",
+          "why": "Verbatim match to Eq. (1) and Eq. (15).",
+          "kind": "agrees"
+        },
+        {
+          "case": "C3 (Closed-form KKT inversion, Eq. (16))",
+          "paper": "lambda_{ij}^{br}(alpha_i; p) = 0 if alpha_i <= p_j + 1/mu_{ij}, and mu_{ij} - sqrt(mu_{ij} / (alpha_i - p_j)) if alpha_i > p_j + 1/mu_{ij} (main.tex:534-541).",
+          "lean": "mm1BestResponse mu_i p alpha j := if alpha <= p j + 1 / mu_i j then 0 else mu_i j - Real.sqrt (mu_i j / (alpha - p j)) (Statements/Model.lean:138-139).",
+          "why": "Exact formula match to Eq. (16). Direct algebra shows that for every alpha and j, x = mm1BestResponse mu_i p alpha j is the unique point in [0, mu_{ij}) satisfying the per-route M/M/1 KKT condition (x > 0 => mu_{ij}/(mu_{ij} - x)^2 + p_j = alpha; x = 0 => 1/mu_{ij} + p_j >= alpha).",
+          "kind": "agrees"
+        },
+        {
+          "case": "C4 (Existence and uniqueness of multiplier alpha_i*)",
+          "paper": "There exists a unique alpha_i in R such that sum_j lambda_{ij}^{br}(alpha_i; p) = lambda_i (main.tex:542).",
+          "lean": "`exists! alpha : R, ...` spanning Conjuncts 1-5, including `sum j, mm1BestResponse mu_i p alpha j = lam_i` (Statements/Claims.lean:49-58).",
+          "why": "Although Lean's `exists!` syntactically scopes over all five conjuncts, any alpha satisfying conservation alone (Conjunct 2) automatically satisfies Conjuncts 1, 3, 4, and 5: since lam_i > 0, at least one term is positive so alpha > p_j + 1/mu_i(j) >= min_k (p_k + 1/mu_i(k)); the formula always lies in [0, mu_i(j)); and KKT sufficiency for the convex M/M/1 objective immediately implies global optimality (Conjunct 5). Thus uniqueness over all five conjuncts is mathematically equivalent to uniqueness of the root of conservation alone.",
+          "kind": "agrees"
+        },
+        {
+          "case": "C5 (Multiplier search lower bound and monotonicity)",
+          "paper": "Multiplier search starts at alpha_i^{min} = min_j (p_j + 1/mu_{ij}) and solves conservation directly, with alpha_i* > alpha_i^{min} (main.tex:542, 800).",
+          "lean": "Conjunct 1 explicitly proves `Finset.univ.inf' Finset.univ_nonempty (fun j => p j + 1 / mu_i j) < alpha`, paired with unique conservation in Conjunct 2 (Statements/Claims.lean:49-51).",
+          "why": "The strict lower bound alpha > min_j (p_j + 1/mu_{ij}) is stated verbatim, while continuity, strict monotonicity, and the limit sum_j mu_{ij} of S_i(alpha) are the proof mechanism establishing the unique root above that threshold.",
+          "kind": "agrees"
+        },
+        {
+          "case": "C6 (Direct primal feasibility without normalization)",
+          "paper": "Evaluating Eq. (16) at alpha_i* directly satisfies conservation, nonnegativity, and strict access capacity with no post-hoc normalization (main.tex:542-543, 800).",
+          "lean": "Conjuncts 2, 3, and 4 directly assert conservation, `0 <= mm1BestResponse ...`, and `mm1BestResponse ... < mu_i j` on the unnormalized expression `mm1BestResponse mu_i p alpha` (Statements/Claims.lean:51-53).",
+          "why": "Exact match: feasibility holds directly for the closed-form formula with no normalization factor.",
+          "kind": "agrees"
+        },
+        {
+          "case": "C7 (KKT preservation and optimality for Eq. (15))",
+          "paper": "lambda_i^{br}(p) preserves the KKT equalities and solves Eq. (15) (main.tex:526, 543).",
+          "lean": "Conjunct 5 proves global optimality of `mm1BestResponse mu_i p alpha` over all source-feasible `yi` (Statements/Claims.lean:54-58).",
+          "why": "Global optimality for Eq. (15) is directly stated in Conjunct 5 (matching main.tex:526's `in arg min`, which does not explicitly claim uniqueness of the minimizer, though strict convexity of M/M/1 actually implies uniqueness), and preservation of the KKT equalities/inequalities is immediate by plugging Eq. (16) into C_{ij}(x) = mu_{ij}/(mu_{ij} - x)^2.",
+          "kind": "agrees"
+        }
+      ],
+      "scope": "MM1BestResponseStatement proves the complete mathematical characterization of the M/M/1 closed-form best response Eq. (16). Local definitions mm1BestResponse and mm1Delay are noncomputable solely because Mathlib's real numbers, `Real.sqrt`, and order decidability on R are noncomputable; the manuscript does not specify a concrete numerical root-finding algorithm, iteration count, or tolerance bound for solving sum_j lambda_{ij}^{br}(alpha; p) = lambda_i, so noncomputability does not omit any claimed algorithmic/runtime guarantee. witness_mm1_br (Examples/MM1Witness.lean:188-193) instantiates a non-degenerate 2-server case (J = Fin 2, lam_i = 1, mu_i = 2, p = 2).",
+      "default_assessments": {
+        "e29918b0843a07a96286cfc4e56633da5e09586b07aacff1f065a0ace459beb4": {
+          "status": "justified",
+          "explanation": "In MM1BestResponseStatement (Statements/Claims.lean:50), `1 / mu_i j` is guarded by the hypothesis `forall j : J, 0 < mu_i j`, so `mu_i j != 0` and division by zero never occurs."
+        },
+        "629d0de8cd8c5bfdcd2009e53c4a63f5a6193915dcac9f6fe032319dd2a8c373": {
+          "status": "justified",
+          "explanation": "In mm1BestResponse (Statements/Model.lean:139), `1 / mu_i j` has denominator `mu_i j > 0` by hypothesis, and `mu_i j / (alpha - p j)` is evaluated only in the `else` branch where `alpha > p j + 1 / mu_i j`, ensuring `alpha - p j > 1 / mu_i j > 0`."
+        },
+        "5db47352a758b4dc1ae3e1734c42c94a1838f67077ac1c782fc9d374ccb9469d": {
+          "status": "justified",
+          "explanation": "In mm1BestResponse (Statements/Model.lean:139), `Real.sqrt (mu_i j / (alpha - p j))` is only evaluated in the `else` branch where both `mu_i j > 0` and `alpha - p j > 1 / mu_i j > 0`, so the radicand is strictly positive and `Real.sqrt` never falls back to 0 on a negative input."
+        },
+        "09b275f2b4eb031ff86c0a72e3cbd6f9709b7f9f07f411d5bcf5f3216359a49c": {
+          "status": "justified",
+          "explanation": "In mm1Delay (Statements/Model.lean:135), `1 / (mu - r)` is evaluated only at `r = mm1BestResponse mu_i p alpha j < mu_i j` (Conjunct 4) and at `r = yi j < mu_i j` (quantifier hypothesis in Conjunct 5), so `mu_i j - r > 0` everywhere."
+        }
+      },
+      "advice": "Approve as a match. The uniqueness scope, lower bound, direct feasibility without normalization, and global optimality for Eq. (15) are all rigorously verified."
+    },
+    "bindings": {
+      "paper": "3e9e2304a97ae4dc50b54838ee74211a030d9108eb19eec63b55b965bd155e88",
+      "statement": "08a8a593037a88569875b52f304d17e080e4bf17ec3369f39f89f9e0089cfe92",
+      "expected": "CongestionPricing.Statements.MM1BestResponseStatement",
+      "toolchain": "leanprover/lean4:v4.33.1",
+      "manifest": "a396645e91ecd1e939ec7ca7b4a8162d41b3ab2d548ae13f1c41ea5db07d8b60"
+    }
+  },
+  "prop:fixed_point_opt": {
+    "paper_reading": "Under the Section III system and delay model (finite I = {1,...,m}, J = {1,...,n}; lambda_i > 0; mu_{ij} > 0, mu_j > 0; D_{ij} on [0, mu_{ij}) and D_j on [0, mu_j) continuous, twice-differentiable, strictly increasing, and convex, with capacity blow-up; marginal costs C_{ij}(x) = D_{ij}(x) + x D'_{ij}(x) and C_j(x) = D_j(x) + x D'_j(x)), define a fixed point of Algorithm 1 as a pair (lambda*, p*) with induced aggregate loads Lambda*_j = sum_{i in I} lambda*_{ij} such that: (i) price consistency holds, p*_j = D_j(Lambda*_j) + Lambda*_j D'_j(Lambda*_j) for all j in J (Eq. (17)); and (ii) each source i in I is optimal for its local subproblem Eq. (15) under prices p*, stated equivalently as: for each i in I there exists a scalar alpha*_i in R such that for all j in J, C_{ij}(lambda*_{ij}) + p*_j = alpha*_i if lambda*_{ij} > 0 and C_{ij}(lambda*_{ij}) + p*_j >= alpha*_i if lambda*_{ij} = 0 (Eq. (18)). Proposition 1 asserts that if (lambda*, p*) is feasible (i.e., lambda* in F) and satisfies Eq. (17)-(18), then lambda* is a globally system-optimal routing solution of the centralized problem Eq. (4) (i.e., F(lambda*) <= F(lambda) for all lambda in F). Note: global convergence of Algorithm 1 to a fixed point and uniqueness of lambda* are NOT claimed.\n\nObligation inventory:\nC1 (Inherited Section III system and delay assumptions): Finite I = {1,...,m}, J = {1,...,n}; lambda_i > 0; mu_{ij} > 0, mu_j > 0; D_{ij} on [0, mu_{ij}) and D_j on [0, mu_j) continuous, twice-differentiable, strictly increasing, convex (with capacity blow-up inherited from Section III); marginal costs C_{ij}(x) = D_{ij}(x) + x D'_{ij}(x) (Eq. (12)) and C_j(x) = D_j(x) + x D'_j(x) (Eq. (13)).\nC2 (Feasibility hypothesis): lambda* in F, i.e., forall i in I, sum_{j in J} lambda*_{ij} = lambda_i; forall (i,j) in I x J, 0 <= lambda*_{ij} < mu_{ij}; forall j in J, Lambda*_j := sum_{i in I} lambda*_{ij} < mu_j.\nC3 (Price-consistency fixed-point condition, Eq. (17)): forall j in J, p*_j = D_j(Lambda*_j) + Lambda*_j D'_j(Lambda*_j) = C_j(Lambda*_j).\nC4 (Source best-response / local KKT fixed-point condition, Eq. (18)): For every i in I, lambda*_i is optimal for source i's local subproblem Eq. (15) at prices p*; equivalently, forall i in I, exists alpha*_i in R such that forall j in J, (lambda*_{ij} > 0 => C_{ij}(lambda*_{ij}) + p*_j = alpha*_i) and (lambda*_{ij} = 0 => C_{ij}(lambda*_{ij}) + p*_j >= alpha*_i).\nC5 (Centralized KKT recovery): Substituting C3 (p*_j = C_j(Lambda*_j)) into C4 recovers the centralized KKT / Wardrop equalization conditions of Section IV-B (Eq. (14), equivalently Eq. (11) with dual feasibility and complementary slackness).\nC6 (Global system optimality conclusion): lambda* is a global minimizer of Eq. (4) over F, i.e., forall lambda in F, F(lambda*) <= F(lambda).",
+    "paper_refs": "manuscript/tex/main.tex:305-375 (Section III, Eq. (1)-(8)); manuscript/tex/main.tex:434-498 (Section IV-B, KKT conditions Eq. (10)-(14)); manuscript/tex/main.tex:596-626 (Section sec:distributed / Fixed-Point Optimality); manuscript/tex/main.tex:602-606 (Eq. (17), eq:fixedpoint_price); manuscript/tex/main.tex:610-618 (Eq. (18), eq:fixedpoint_kkt); manuscript/tex/main.tex:620-625 (Proposition 1 statement and proof); manuscript/tex/main.tex:802 (Appendix A, item 4)",
+    "lean_reading": "For any finite types I and J, any CongestionSystem sys over (I, J), any routing allocation x : I -> J -> R, and any server price vector p : J -> R, define: PriceConsistent sys x p as (forall j in J, p_j = C_j(Lambda_j(x))); IsSourceBestResponse sys p i (x_i) as SourceFeasible sys i (x_i) and sum_j (x_{ij} D_{ij}(x_{ij}) + p_j x_{ij}) <= sum_j (y_{ij} D_{ij}(y_{ij}) + p_j y_{ij}) for every y_i with SourceFeasible sys i y_i; LocalKKT sys x p as (forall i in I, exists alpha_i in R such that forall j in J, (x_{ij} > 0 -> C_{ij}(x_{ij}) + p_j = alpha_i) and (x_{ij} = 0 -> alpha_i <= C_{ij}(x_{ij}) + p_j)); FixedPointBestResponse sys x p as Feasible sys x AND PriceConsistent sys x p AND (forall i in I, IsSourceBestResponse sys p i (x_i)); and FixedPointKKT sys x p as Feasible sys x AND PriceConsistent sys x p AND LocalKKT sys x p. Then three statements hold without assuming convergence of any iterative algorithm: (1) FixedPointBestResponse sys x p <-> FixedPointKKT sys x p; (2) FixedPointKKT sys x p -> IsGloballyOptimal sys x; and (3) FixedPointBestResponse sys x p -> IsGloballyOptimal sys x.",
+    "lean_refs": "CongestionPricing.Statements.FixedPointOptStatement (lean/Statements/Claims.lean:78-87); CongestionPricing.DelayAssumptions (lean/Statements/Model.lean:7-17); CongestionPricing.CongestionSystem (lean/Statements/Model.lean:19-28); CongestionPricing.aggLoad (lean/Statements/Model.lean:30-32); CongestionPricing.e2eDelay (lean/Statements/Model.lean:34-37); CongestionPricing.totalDelay (lean/Statements/Model.lean:39-42); CongestionPricing.marginalAccessCost (lean/Statements/Model.lean:54-57); CongestionPricing.marginalServerCost (lean/Statements/Model.lean:59-62); CongestionPricing.SourceFeasible (lean/Statements/Model.lean:64-69); CongestionPricing.Feasible (lean/Statements/Model.lean:71-75); CongestionPricing.IsGloballyOptimal (lean/Statements/Model.lean:77-80); CongestionPricing.sourceObj (lean/Statements/Model.lean:100-103); CongestionPricing.IsSourceBestResponse (lean/Statements/Model.lean:105-109); CongestionPricing.PriceConsistent (lean/Statements/Model.lean:111-114); CongestionPricing.LocalKKT (lean/Statements/Model.lean:116-121); CongestionPricing.FixedPointBestResponse (lean/Statements/Model.lean:123-126); CongestionPricing.FixedPointKKT (lean/Statements/Model.lean:128-131); CongestionPricing.Examples.witness_fixed_point_opt (lean/Examples/MM1Witness.lean:208-219)",
+    "result": "match",
+    "analysis": {
+      "summary": "FixedPointOptStatement matches Proposition 1 completely: under the standing Section III model, it proves both the equivalence between the best-response and local-KKT characterizations of a feasible, price-consistent fixed point (Eq. (17)-(18)) and that every such fixed point is globally system-optimal for the centralized problem Eq. (4), without claiming convergence of Algorithm 1 or uniqueness.",
+      "cases": [
+        {
+          "case": "C1 (Inherited Section III system and delay assumptions)",
+          "paper": "Finite I, J, positive rates/capacities, DelayAssumptions over x < mu, and marginal costs C_{ij}, C_j (main.tex:305-375, 477-489).",
+          "lean": "[Fintype I] [Fintype J], CongestionSystem I J, marginalAccessCost, marginalServerCost (Statements/Claims.lean:83-84, Statements/Model.lean:10-28, 55-62).",
+          "why": "Exact match to the standing Section III assumptions (with Set.Iio mu matching the literal domain 'x < mu' in lines 326 and 336).",
+          "kind": "agrees"
+        },
+        {
+          "case": "C2 (Feasibility hypothesis)",
+          "paper": "lambda* is feasible in the open stability domain F (main.tex:621).",
+          "lean": "`Feasible sys x` is conjoined in both FixedPointBestResponse and FixedPointKKT (Statements/Model.lean:124-131).",
+          "why": "Exact match to `lambda* in F`.",
+          "kind": "agrees"
+        },
+        {
+          "case": "C3 (Price-consistency fixed-point condition, Eq. (17))",
+          "paper": "p*_j = D_j(Lambda*_j) + Lambda*_j D'_j(Lambda*_j) = C_j(Lambda*_j) for all j in J (main.tex:602-606).",
+          "lean": "PriceConsistent sys x p := forall j : J, p j = marginalServerCost sys j (aggLoad x j) (Statements/Model.lean:112-114).",
+          "why": "Verbatim formal match to Eq. (17).",
+          "kind": "agrees"
+        },
+        {
+          "case": "C4 (Source best-response / local KKT fixed-point condition, Eq. (18))",
+          "paper": "Each source i is optimal for its local subproblem Eq. (15) at prices p*, stated as equivalent to the local KKT equalization condition Eq. (18) (main.tex:607-618).",
+          "lean": "Conjunct 1 proves `FixedPointBestResponse sys x p <-> FixedPointKKT sys x p` (Statements/Claims.lean:85, Statements/Model.lean:106-131).",
+          "why": "Formally proves the manuscript's 'Equivalently' claim connecting local best-response optimality (Eq. (15)) and the local KKT conditions (Eq. (18)).",
+          "kind": "agrees"
+        },
+        {
+          "case": "C5 (Centralized KKT recovery)",
+          "paper": "Substituting p*_j = C_j(Lambda*_j) into Eq. (18) recovers the centralized KKT/Wardrop conditions of Section IV-B (main.tex:625).",
+          "lean": "Direct substitution of PriceConsistent into LocalKKT gives WardropCondition sys x, and via claim:kkt_conditions (KKTConditionsStatement) both CentralizedKKT and global optimality follow (Statements/Claims.lean:86).",
+          "why": "Exact match to the proof bridge in line 625.",
+          "kind": "agrees"
+        },
+        {
+          "case": "C6 (Global system optimality conclusion)",
+          "paper": "lambda* is a globally system-optimal routing solution of Eq. (4) over F; convergence and uniqueness are not claimed (main.tex:621, 802).",
+          "lean": "Conjuncts 2 and 3 prove `FixedPointKKT sys x p -> IsGloballyOptimal sys x` and `FixedPointBestResponse sys x p -> IsGloballyOptimal sys x` (Statements/Claims.lean:86-87).",
+          "why": "Directly establishes global optimality over F from either fixed-point characterization without assuming convergence or asserting uniqueness.",
+          "kind": "agrees"
+        }
+      ],
+      "scope": "FixedPointOptStatement covers Proposition 1 in full, including the equivalence between best-response and local-KKT fixed points. Important scope note regarding Algorithm 1's capacity margin boundary: both Proposition 1 (Eq. (17)-(18)) and FixedPointOptStatement define a 'fixed point' as a price-consistent pair where every source is locally optimal (Eq. (15) / Eq. (18)), NOT merely a stationary point `x^{(t+1)} = x^{(t)}` of the safe-stepped update map. If Algorithm 1 hits the artificial safety-margin boundary `Lambda_j = mu_j - delta_s` with `Delta_j > 0`, Step 3 yields `s_j = 0`, hence `s_t = 0` and `x^{(t+1)} = x^{(t)}`, stalling at a point that does NOT satisfy Eq. (18) and need not be globally optimal; thus in practice `delta_s` must be smaller than `min_j (mu_j - Lambda*_j)` for an optimal fixed point to lie inside the safe-stepped region. Local constants marginalAccessCost and marginalServerCost are noncomputable solely due to Mathlib's `deriv` on R. witness_fixed_point_opt (Examples/MM1Witness.lean:208-219) exhibits an explicit non-degenerate 2-source, 2-server symmetric M/M/1 fixed point satisfying both FixedPointKKT and FixedPointBestResponse.",
+      "default_assessments": {
+        "1b745fb2e58ce740cd8e9a8f6a8856fce070e59595c0fe2c8b11346a60b54031": {
+          "status": "justified",
+          "explanation": "In DelayAssumptions (Statements/Model.lean:14), `deriv D` is only constrained on the open set `Set.Iio mu` where `differentiableOn` holds, so `deriv D` never falls back to 0."
+        },
+        "4030de223164d032b06edb8680ff14cf7fa2a6ce39dbc907a81dc9f4b248829a": {
+          "status": "justified",
+          "explanation": "In marginalAccessCost (Statements/Model.lean:55-57), `deriv (sys.accessDelay i j) (x i j)` appears only inside `LocalKKT`, which in FixedPointOptStatement is always conjoined with `Feasible sys x` inside `FixedPointKKT`. Whenever `Feasible sys x` holds, `x i j < sys.accessCap i j`, so `accessDelay i j` is differentiable at `x i j` by `accessDelay_valid` and the 0 default is never reached."
+        },
+        "26c331cb6e307dfe60dcef20a76774f02f310ed2a0726b5ae0685560e912a836": {
+          "status": "justified",
+          "explanation": "In marginalServerCost (Statements/Model.lean:60-62), `deriv (sys.serverDelay j) (aggLoad x j)` appears inside `PriceConsistent`, which in FixedPointOptStatement is always conjoined with `Feasible sys x` inside both `FixedPointBestResponse` and `FixedPointKKT`. Whenever `Feasible sys x` holds, `aggLoad x j < sys.serverCap j`, so `serverDelay j` is differentiable at `aggLoad x j` by `serverDelay_valid` and the 0 default is never reached."
+        }
+      },
+      "advice": "Approve as a match. Optionally consider adding a one-sentence remark after Proposition 1 clarifying that Eq. (17)-(18) define interior fixed points (with s_t > 0), as distinct from boundary stall points where Lambda_j = mu_j - delta_s forces s_t = 0.",
+      "suggested_feedback": "FixedPointOptStatement matches Proposition 1 completely. As a minor editorial clarification in Section IV-H, it may be helpful to note that a 'fixed point of Algorithm 1' in Eq. (17)-(18) means a price-consistent best-response equilibrium (not a boundary stall point where Lambda_j = mu_j - delta_s and Delta_j > 0 force s_t = 0)."
+    },
+    "bindings": {
+      "paper": "65b0712564971e3bbf2e2ff44b53a581775f505e243770c01bc1f557835fb445",
+      "statement": "edda53dfb881468aaae2e1b316d6a24b307823dec3f29c89d11878ddea1d3eac",
+      "expected": "CongestionPricing.Statements.FixedPointOptStatement",
+      "toolchain": "leanprover/lean4:v4.33.1",
+      "manifest": "a396645e91ecd1e939ec7ca7b4a8162d41b3ab2d548ae13f1c41ea5db07d8b60"
+    }
+  },
+  "claim:alg_feasibility": {
+    "paper_reading": "Consider Algorithm 1 under the Section III system and delay model (finite nonempty I = {1,...,m}, J = {1,...,n}; lambda_i > 0; mu_{ij} > 0, mu_j > 0; delay functions D_{ij}, D_j satisfying Section III assumptions), with stepsizes eta_t, gamma_t in (0, 1] for all t >= 0, capacity margin delta_s > 0, initial prices p^{(0)} in R^J, and initial feasible routing lambda^{(0)} satisfying sum_{j in J} lambda_{ij}^{(0)} = lambda_i (forall i), 0 <= lambda_{ij}^{(0)} < mu_{ij} (forall i,j), and Lambda_j^{(0)} := sum_{i in I} lambda_{ij}^{(0)} <= mu_j - delta_s (forall j). At each iteration t = 0, 1, 2, ..., each SN updates p_j^{(t+1)} = (1 - gamma_t) p_j^{(t)} + gamma_t (D_j(Lambda_j^{(t)}) + Lambda_j^{(t)} D'_j(Lambda_j^{(t)})); each source i computes a feasible best response lambda_i^{br}(p^{(t+1)}) solving Eq. (15) and forms Delta_{ij}^{(t)} = lambda_{ij}^{br}(p^{(t+1)}) - lambda_{ij}^{(t)}; each SN aggregates Delta_j^{(t)} = sum_{i in I} Delta_{ij}^{(t)} and computes s_j^{(t)} = 1 if Delta_j^{(t)} <= 0 and s_j^{(t)} = min{1, (mu_j - delta_s - Lambda_j^{(t)}) / (eta_t Delta_j^{(t)})} if Delta_j^{(t)} > 0; with common step s_t = min_{j in J} s_j^{(t)}, the routing update is lambda_{ij}^{(t+1)} = (1 - eta_t s_t) lambda_{ij}^{(t)} + eta_t s_t lambda_{ij}^{br}(p^{(t+1)}). Then at every iteration t >= 0, the effective stepsize satisfies eta_t s_t in [0, 1] so the update is a convex combination preserving source conservation, nonnegativity, and strict access capacity; for each SN j, if Delta_j^{(t)} > 0 then Lambda_j^{(t+1)} <= mu_j - delta_s, and if Delta_j^{(t)} <= 0 then Lambda_j^{(t+1)} <= Lambda_j^{(t)} <= mu_j - delta_s (load does not increase). Consequently, by induction, every iterate lambda^{(t)} (t = 0, 1, 2, ...) remains strictly feasible in F with Lambda_j^{(t)} <= mu_j - delta_s < mu_j.\n\nObligation inventory:\nC1 (Inherited system and delay parameters): Finite nonempty I = {1,...,m}, J = {1,...,n}; lambda_i > 0; mu_{ij} > 0, mu_j > 0; D_{ij} on [0, mu_{ij}) and D_j on [0, mu_j) satisfying Section III assumptions.\nC2 (Algorithmic parameters): For all t >= 0, eta_t in (0, 1] and gamma_t in (0, 1]; capacity margin delta_s > 0.\nC3 (Initialization invariant): Initial routing lambda^{(0)} satisfies forall i, sum_{j in J} lambda_{ij}^{(0)} = lambda_i; forall i,j, 0 <= lambda_{ij}^{(0)} < mu_{ij}; and forall j, Lambda_j^{(0)} := sum_{i in I} lambda_{ij}^{(0)} <= mu_j - delta_s (which implies Lambda_j^{(0)} < mu_j); initial prices p^{(0)} in R^J.\nC4 (Algorithm 1 iteration definitions): For each t >= 0: Step 1 computes Lambda_j^{(t)} = sum_i lambda_{ij}^{(t)}, p_hat_j^{(t)} = D_j(Lambda_j^{(t)}) + Lambda_j^{(t)} D'_j(Lambda_j^{(t)}), p_j^{(t+1)} = (1 - gamma_t) p_j^{(t)} + gamma_t p_hat_j^{(t)}; Step 2 computes locally feasible best responses lambda_i^{br}(p^{(t+1)}) solving Eq. (15) (satisfying sum_j lambda_{ij}^{br} = lambda_i and 0 <= lambda_{ij}^{br} < mu_{ij}) and Delta_{ij}^{(t)} = lambda_{ij}^{br}(p^{(t+1)}) - lambda_{ij}^{(t)}; Step 3 computes Delta_j^{(t)} = sum_i Delta_{ij}^{(t)} and s_j^{(t)} = 1 if Delta_j^{(t)} <= 0 else min{1, (mu_j - delta_s - Lambda_j^{(t)}) / (eta_t Delta_j^{(t)})}; Step 4 sets s_t = min_{j in J} s_j^{(t)} and lambda_{ij}^{(t+1)} = (1 - eta_t s_t) lambda_{ij}^{(t)} + eta_t s_t lambda_{ij}^{br}(p^{(t+1)}).\nC5 (Convex-combination coefficient well-posedness): Whenever Lambda_j^{(t)} <= mu_j - delta_s for all j, we have forall j, s_j^{(t)} in [0, 1], hence s_t in [0, 1] and eta_t s_t in [0, 1], making lambda_{ij}^{(t+1)} a convex combination of lambda_{ij}^{(t)} and lambda_{ij}^{br}(p^{(t+1)}).\nC6 (One-step preservation of source conservation, nonnegativity, and access feasibility): Under C5 and local feasibility of lambda^{(t)} and lambda^{br}(p^{(t+1)}), we have forall i, sum_{j in J} lambda_{ij}^{(t+1)} = lambda_i; forall i,j, lambda_{ij}^{(t+1)} >= 0; and forall i,j, lambda_{ij}^{(t+1)} < mu_{ij}.\nC7 (One-step preservation of shared SN capacity with margin, both sign cases): With Lambda_j^{(t+1)} = sum_i lambda_{ij}^{(t+1)} = Lambda_j^{(t)} + eta_t s_t Delta_j^{(t)}, for every j in J: (a) if Delta_j^{(t)} > 0, then Lambda_j^{(t+1)} <= mu_j - delta_s; (b) if Delta_j^{(t)} <= 0, then Lambda_j^{(t+1)} <= Lambda_j^{(t)} <= mu_j - delta_s (SN load does not increase). In both cases Lambda_j^{(t+1)} <= mu_j - delta_s < mu_j.\nC8 (All-iterates inductive invariance): For all t in N (t = 0, 1, 2, ...), every iterate lambda^{(t)} remains feasible in F and maintains Lambda_j^{(t)} <= mu_j - delta_s < mu_j for all j in J (ensuring Step 1 price evaluation at Lambda_j^{(t)} stays within the domain [0, mu_j) of D_j).",
+    "paper_refs": "manuscript/tex/main.tex:305-375 (Section III, Eq. (1)-(8)); manuscript/tex/main.tex:544 (Section sec:distributed / Source routing update, common-step motivation); manuscript/tex/main.tex:553-589 (Algorithm 1, alg:pricing, and feasibility proof paragraph); manuscript/tex/main.tex:801 (Appendix A, item 3)",
+    "lean_reading": "AlgFeasibilityStatement (Statements/Claims.lean:60-85, verified against pp_no_notation) universally quantifies over finite index types I, J : Type with [Fintype I], [Fintype J], and [Nonempty J] (note I need not be nonempty, while J must be nonempty for Finset.univ.inf' in algCommonStep); a system sys : CongestionSystem I J; a real margin δ_s : ℝ; stepsize sequences η, γ : ℕ → ℝ; an initial routing matrix x₀ : I → J → ℝ; and an initial server price vector p₀ : J → ℝ (with no sign or bound restriction on p₀). Here CongestionSystem I J bundles positive source rates srcRate : I → ℝ (∀ i, 0 < srcRate i), access capacities accessCap : I → J → ℝ, server capacities serverCap : J → ℝ, access delays accessDelay : I → J → ℝ → ℝ, and server delays serverDelay : J → ℝ → ℝ, where every accessDelay i j (with capacity accessCap i j) and serverDelay j (with capacity serverCap j) satisfies DelayAssumptions μ D: 0 < μ, D is continuous on (-∞, μ), differentiable on (-∞, μ), its derivative deriv D is differentiable on (-∞, μ) (twice differentiable on (-∞, μ), without requiring continuity of the second derivative), D is strictly increasing on (-∞, μ), convex on (-∞, μ), and tends to +∞ as r ↑ μ. Hypotheses of AlgFeasibilityStatement: (1) 0 < δ_s; (2) ∀ t : ℕ, 0 < η t ∧ η t ≤ 1; (3) ∀ t : ℕ, 0 < γ t ∧ γ t ≤ 1; (4) Feasible sys x₀, meaning for every i : I, SourceFeasible sys i (x₀ i) holds (∑_{j ∈ J} x₀ i j = sys.srcRate i, ∀ j, 0 ≤ x₀ i j, and ∀ j, x₀ i j < sys.accessCap i j) and for every j : J, aggLoad x₀ j < sys.serverCap j where aggLoad x j := ∑_{i ∈ I} x i j; and (5) ∀ j : J, aggLoad x₀ j ≤ sys.serverCap j - δ_s. Auxiliary trajectory predicate IsAlgTrajectory sys δ_s η γ x₀ p₀ x p x_br (Statements/Model.lean:155-165, verified against pp_no_notation) characterizes sequences x : ℕ → I → J → ℝ, p : ℕ → J → ℝ, and x_br : ℕ → I → J → ℝ by: (a) initial conditions x 0 = x₀ and p 0 = p₀; and (b) for every t : ℕ: (i) price update ∀ j : J, p (t + 1) j = (1 - γ t) * p t j + γ t * marginalServerCost sys j (aggLoad (x t) j), where marginalServerCost sys j r := sys.serverDelay j r + r * deriv (sys.serverDelay j) r; (ii) best-response optimality ∀ i : I, IsSourceBestResponse sys (p (t + 1)) i (x_br t i), meaning x_br t i satisfies SourceFeasible sys i and minimizes sourceObj sys (p (t + 1)) i xi := ∑_{j ∈ J} (xi j * sys.accessDelay i j (xi j) + p (t + 1) j * xi j) over all SourceFeasible sys i flows (note x_br t responds to the updated price p (t + 1)); and (iii) routing update x (t + 1) = algNextRouting (η t) s_t (x t) (x_br t), i.e. x (t + 1) i j = (1 - η t * s_t) * x t i j + (η t * s_t) * x_br t i j, where s_t := algCommonStep sys.serverCap δ_s (η t) (x t) (x_br t) := min_{j ∈ J} algServerStepBound (sys.serverCap j) δ_s (aggLoad (x t) j) (η t) (aggLoad (x_br t) j - aggLoad (x t) j) and algServerStepBound μ_j δ_s Λ_j η Δ_j := if Δ_j ≤ 0 then 1 else min 1 ((μ_j - δ_s - Λ_j) / (η * Δ_j)). Conclusions of AlgFeasibilityStatement (two top-level conjuncts): (I) Existence: ∃ x p x_br, IsAlgTrajectory sys δ_s η γ x₀ p₀ x p x_br; and (II) Universal per-iteration invariants: for every x, p, x_br satisfying IsAlgTrajectory sys δ_s η γ x₀ p₀ x p x_br and every t : ℕ, letting s := algCommonStep sys.serverCap δ_s (η t) (x t) (x_br t), all five conjuncts hold: (1) 0 ≤ s; (2) s ≤ 1; (3) Feasible sys (x t) (preserving source flow conservation, nonnegativity, strict access capacities, and strict server capacities); (4) ∀ j : J, aggLoad (x t) j ≤ sys.serverCap j - δ_s (preserving the δ_s server capacity margin); and (5) ∀ j : J, aggLoad (x_br t) j - aggLoad (x t) j ≤ 0 → aggLoad (x (t + 1)) j ≤ aggLoad (x t) j (non-increasing aggregate load whenever the tentative load change Δ_j^{(t)} ≤ 0). No hidden coercions or truncated subtractions appear in pp_no_notation.",
+    "lean_refs": "CongestionPricing.Statements.AlgFeasibilityStatement (Statements/Claims.lean:60-85); CongestionPricing.IsAlgTrajectory (Statements/Model.lean:155-165); CongestionPricing.CongestionSystem (Statements/Model.lean:19-28); CongestionPricing.DelayAssumptions (Statements/Model.lean:7-17); CongestionPricing.aggLoad (Statements/Model.lean:30-32); CongestionPricing.marginalServerCost (Statements/Model.lean:59-62); CongestionPricing.SourceFeasible (Statements/Model.lean:64-69); CongestionPricing.Feasible (Statements/Model.lean:71-75); CongestionPricing.sourceObj (Statements/Model.lean:100-103); CongestionPricing.IsSourceBestResponse (Statements/Model.lean:105-109); CongestionPricing.algServerStepBound (Statements/Model.lean:141-143); CongestionPricing.algCommonStep (Statements/Model.lean:145-149); CongestionPricing.algNextRouting (Statements/Model.lean:151-153); CongestionPricing.Examples.witness_alg_feasibility (Examples/MM1Witness.lean:208-233)",
+    "result": "difference",
+    "needs_author_confirmation": true,
+    "issue": "DelayAssumptions requires continuity, twice-differentiability, strict monotonicity, and convexity on the full left half-line (-∞, μ) (Set.Iio μ) rather than only on the physical nonnegative rate domain [0, μ), fixing one reading of Section III-B's phrase 'over the domain x < μ' and excluding valid nonnegative-domain delay functions such as D(x) = x^2 + 1/(μ - x) (and D(x) = x^2 + 1/(μ - x) - x/μ^2, which admits no differentiable convex strictly increasing extension to (-∞, μ)).",
+    "actor": "Author",
+    "next": "Author confirms whether requiring DelayAssumptions on (-∞, μ) (matching the literal wording 'over the domain x < μ' in Section III-B and covering M/M/1 delays) is the intended reading, or requests restricting DelayAssumptions to [0, μ) with one-sided differentiability at 0.",
+    "analysis": {
+      "summary": "On all algorithmic definitions, stepsize/margin hypotheses, initialization, and every feasibility, capacity-margin, and non-increasing-load conclusion (C2–C8), AlgFeasibilityStatement faithfully captures the paper's Algorithm 1 feasibility claim and proves two extra results: existence of a coupled trajectory (verifying that Step 2 source best responses always exist) and validity even when the source set I is empty. The single mathematical discrepancy lies in the inherited delay-function domain in C1: Section III-B literally writes 'over the domain x < μ' while working with nonnegative rates x >= 0 (so the paper reading takes the domain as [0, μ)), whereas Lean's DelayAssumptions requires continuity, twice-differentiability, strict monotonicity, and convexity on all of (-∞, μ) (Set.Iio μ). This covers M/M/1 delays D(x) = 1/(μ - x) but strictly narrows the general delay-function class relative to [0, μ).",
+      "cases": [
+        {
+          "case": "C1a (Index sets and positive rate/capacity parameters)",
+          "paper": "Finite nonempty index sets I = {1,...,m} and J = {1,...,n}; positive source rates lambda_i > 0, access capacities mu_{ij} > 0, and service capacities mu_j > 0 (main.tex:305-317).",
+          "lean": "Universally quantifies over arbitrary finite types [Fintype I], [Fintype J] with [Nonempty J] (not requiring [Nonempty I]), with sys.srcRate_pos (0 < srcRate i) and cap_pos (0 < accessCap i j, 0 < serverCap j) inside CongestionSystem / DelayAssumptions (Statements/Claims.lean:60-63; Statements/Model.lean:7-28).",
+          "why": "Every finite nonempty I = {1,...,m} and J = {1,...,n} is covered with identical positivity conditions, and dropping [Nonempty I] makes the Lean statement strictly more general on I.",
+          "kind": "stronger"
+        },
+        {
+          "case": "C1b (Delay-function regularity domain: (-∞, μ) vs [0, μ))",
+          "paper": "D_{ij} and D_j are continuous, twice-differentiable, strictly increasing, and convex on [0, mu_{ij}) and [0, mu_j) with blow-up to +infty at capacity (manuscript literally writes 'over the domain lambda_{ij} < mu_{ij}' and 'Lambda_j < mu_j' at main.tex:326,336 while restricting rates to >= 0 at main.tex:308 and writing 'for x >= 0' at main.tex:409).",
+          "lean": "DelayAssumptions μ D (Statements/Model.lean:7-17) enforces ContinuousOn, DifferentiableOn, DifferentiableOn (deriv D), StrictMonoOn, and ConvexOn on Set.Iio μ = (-∞, μ), plus Tendsto to +∞ as r ↑ μ.",
+          "why": "Lean adopts the literal half-line reading (-∞, μ) of 'x < μ', which is convenient for two-sided deriv at 0 and holds for M/M/1 delays 1/(μ - x), but is strictly stronger than assuming regularity on [0, μ). For instance, D(x) = x^2 + 1/(μ - x) satisfies all assumptions on [0, μ) yet fails StrictMonoOn on (-∞, μ) since D'(x) = 2x + (μ - x)^{-2} < 0 for sufficiently negative x; worse, D(x) = x^2 + 1/(μ - x) - x/μ^2 satisfies all assumptions on [0, μ) with D'_+(0) = 0, so any differentiable convex extension to (-∞, μ) must satisfy D'(x) <= D'(0) = 0 for x < 0 and cannot be strictly increasing on (-∞, μ).",
+          "kind": "chosen reading",
+          "needs_author_confirmation": true
+        },
+        {
+          "case": "C2 (Algorithmic stepsizes and capacity margin)",
+          "paper": "Stepsizes eta_t, gamma_t in (0, 1] for all t >= 0 and capacity margin delta_s > 0 (main.tex:557).",
+          "lean": "Hypotheses 0 < δ_s, ∀ t : ℕ, 0 < η t ∧ η t ≤ 1, and ∀ t : ℕ, 0 < γ t ∧ γ t ≤ 1 (Statements/Claims.lean:64-66).",
+          "why": "Direct one-to-one correspondence with identical strict/non-strict endpoints and universal quantification over t : ℕ.",
+          "kind": "agrees"
+        },
+        {
+          "case": "C3 (Initialization invariant)",
+          "paper": "Initial routing lambda^{(0)} is feasible (sum_j lambda_{ij}^{(0)} = lambda_i, 0 <= lambda_{ij}^{(0)} < mu_{ij}) with Lambda_j^{(0)} <= mu_j - delta_s (implying Lambda_j^{(0)} < mu_j), and unconstrained initial prices p^{(0)} in R^J (main.tex:558).",
+          "lean": "Hypotheses Feasible sys x₀ and ∀ j : J, aggLoad x₀ j ≤ sys.serverCap j - δ_s, with unconstrained p₀ : J → ℝ (Statements/Claims.lean:63,67-68; Statements/Model.lean:64-75).",
+          "why": "Given 0 < δ_s, aggLoad x₀ j ≤ sys.serverCap j - δ_s automatically implies aggLoad x₀ j < sys.serverCap j, so Feasible sys x₀ combined with the margin bound is logically equivalent to the paper's initialization assumptions.",
+          "kind": "agrees"
+        },
+        {
+          "case": "C4a (Algorithm 1 Steps 1–4 update definitions)",
+          "paper": "For each t >= 0: Step 1 updates p_j^{(t+1)} = (1 - gamma_t) p_j^{(t)} + gamma_t (D_j(Lambda_j^{(t)}) + Lambda_j^{(t)} D'_j(Lambda_j^{(t)})); Step 2 solves Eq. (15) at p^{(t+1)} for lambda_i^{br}(p^{(t+1)}) and forms Delta_{ij}^{(t)} = lambda_{ij}^{br}(p^{(t+1)}) - lambda_{ij}^{(t)}; Step 3 aggregates Delta_j^{(t)} = sum_i Delta_{ij}^{(t)} and computes s_j^{(t)} (1 if Delta_j^{(t)} <= 0, else min{1, (mu_j - delta_s - Lambda_j^{(t)}) / (eta_t Delta_j^{(t)})}); Step 4 sets s_t = min_j s_j^{(t)} and lambda_{ij}^{(t+1)} = (1 - eta_t s_t) lambda_{ij}^{(t)} + eta_t s_t lambda_{ij}^{br}(p^{(t+1)}) (main.tex:559-585).",
+          "lean": "IsAlgTrajectory (Statements/Model.lean:155-165) enforces x 0 = x₀, p 0 = p₀, and for all t : ℕ the exact Step 1 price update via marginalServerCost, Step 2 optimality via IsSourceBestResponse at p (t + 1), Step 3 step bound via algServerStepBound using aggLoad (x_br t) j - aggLoad (x t) j, and Step 4 update via algCommonStep (Finset.univ.inf') and algNextRouting.",
+          "why": "By linearity of finite sums, aggLoad (x_br t) j - aggLoad (x t) j = ∑_i (x_br t i j - x t i j) = Δ_j^{(t)}, so Steps 1–4 match identically. Modeling the unstopped infinite sequence t : ℕ (omitting Step 5 stopping tolerances) implies feasibility for any finite prefix before stopping, and the noncomputable markers on algServerStepBound, algCommonStep, and marginalServerCost reflect standard real-order/derivative definitions with no computability or runtime claim at issue.",
+          "kind": "agrees"
+        },
+        {
+          "case": "C4b (Well-posedness / existence of a coupled Algorithm 1 trajectory)",
+          "paper": "Algorithm 1 assumes implicitly that Step 2 admits a feasible best-response minimizer lambda_i^{br}(p^{(t+1)}) at each iteration t >= 0 (main.tex:562-571).",
+          "lean": "Top-level Conjunct (I) explicitly proves ∃ x p x_br, IsAlgTrajectory sys δ_s η γ x₀ p₀ x p x_br (Statements/Claims.lean:69-70).",
+          "why": "Proving existence of a coupled trajectory rigorously guarantees that every source's local convex subproblem Eq. (15) admits a feasible minimizer at every iteration and ensures that the universal invariant quantifier in Conjunct (II) is non-vacuous.",
+          "kind": "stronger"
+        },
+        {
+          "case": "C5 (Convex-combination coefficient well-posedness)",
+          "paper": "Whenever Lambda_j^{(t)} <= mu_j - delta_s for all j, each s_j^{(t)} in [0, 1], hence s_t in [0, 1] and eta_t s_t in [0, 1], making lambda_{ij}^{(t+1)} a convex combination of lambda_{ij}^{(t)} and lambda_{ij}^{br}(p^{(t+1)}) (main.tex:588).",
+          "lean": "Conjunct (II)(1)–(2) proves 0 ≤ s ∧ s ≤ 1 for s = algCommonStep sys.serverCap δ_s (η t) (x t) (x_br t) at every t : ℕ along every IsAlgTrajectory (Statements/Claims.lean:74-76).",
+          "why": "Together with the hypothesis 0 < η t ≤ 1, 0 ≤ s ≤ 1 immediately implies 0 ≤ η t * s ≤ 1 (making algNextRouting a convex combination), and because s = min_j s_j^{(t)} while algServerStepBound ≤ 1 by definition, 0 ≤ s_j^{(t)} ≤ 1 holds for every j ∈ J at every iteration.",
+          "kind": "agrees"
+        },
+        {
+          "case": "C6 (One-step preservation of source conservation, nonnegativity, and access feasibility)",
+          "paper": "Under C5 and local feasibility of lambda^{(t)} and lambda^{br}(p^{(t+1)}), lambda^{(t+1)} satisfies sum_j lambda_{ij}^{(t+1)} = lambda_i, lambda_{ij}^{(t+1)} >= 0, and lambda_{ij}^{(t+1)} < mu_{ij} for all i, j (main.tex:588).",
+          "lean": "Conjunct (II)(3) proves Feasible sys (x t) for all t : ℕ along every IsAlgTrajectory (Statements/Claims.lean:76; Statements/Model.lean:64-75).",
+          "why": "Instantiating Feasible sys (x t) at t + 1 directly yields ∀ i, SourceFeasible sys i (x (t + 1) i), which unpacks identically to source flow conservation, nonnegativity, and strict access-capacity feasibility at every step.",
+          "kind": "agrees"
+        },
+        {
+          "case": "C7 (One-step preservation of shared SN capacity with margin, both sign cases)",
+          "paper": "For every j in J: (a) if Delta_j^{(t)} > 0 then Lambda_j^{(t+1)} <= mu_j - delta_s; (b) if Delta_j^{(t)} <= 0 then Lambda_j^{(t+1)} <= Lambda_j^{(t)} <= mu_j - delta_s (load does not increase); in both cases Lambda_j^{(t+1)} <= mu_j - delta_s < mu_j (main.tex:588-589).",
+          "lean": "Conjunct (II)(4) proves ∀ j : J, aggLoad (x t) j ≤ sys.serverCap j - δ_s for all t : ℕ, and Conjunct (II)(5) proves ∀ j : J, aggLoad (x_br t) j - aggLoad (x t) j ≤ 0 → aggLoad (x (t + 1)) j ≤ aggLoad (x t) j (Statements/Claims.lean:77-79).",
+          "why": "Instantiating Conjunct (II)(4) at t + 1 yields Λ_j^{(t+1)} ≤ μ_j - δ_s (< μ_j since δ_s > 0) unconditionally, covering case (a); Conjunct (II)(5) together with Conjunct (II)(4) at t yields Λ_j^{(t+1)} ≤ Λ_j^{(t)} ≤ μ_j - δ_s when Δ_j^{(t)} ≤ 0, covering case (b).",
+          "kind": "agrees"
+        },
+        {
+          "case": "C8 (All-iterates inductive invariance)",
+          "paper": "For all t in N (t = 0, 1, 2, ...), every iterate lambda^{(t)} remains feasible in F and maintains Lambda_j^{(t)} <= mu_j - delta_s < mu_j for all j in J, keeping Step 1 price evaluation inside the domain of D_j (main.tex:588-589).",
+          "lean": "Conjunct (II)(3)–(4) universally quantifies over all t : ℕ and all coupled trajectories satisfying IsAlgTrajectory, establishing Feasible sys (x t) and ∀ j, aggLoad (x t) j ≤ sys.serverCap j - δ_s (Statements/Claims.lean:71-78).",
+          "why": "Every iterate x t remains strictly feasible in F with server load bounded by μ_j - δ_s < μ_j, keeping aggLoad (x t) j inside the open differentiability domain Set.Iio (sys.serverCap j) for Step 1's marginalServerCost.",
+          "kind": "agrees"
+        }
+      ],
+      "scope": "For any CongestionSystem whose delay functions satisfy DelayAssumptions on (-∞, μ) (which includes all M/M/1 access and server delay models D(x) = 1/(μ - x) and matches Section III-B's literal wording 'over the domain x < μ'), AlgFeasibilityStatement implies the entire Algorithm 1 feasibility claim (C2–C8) and additionally proves (i) existence of a coupled trajectory solving Eq. (15) at every step and (ii) validity even when I is empty. Under the weaker [0, μ) delay-domain reading, functions that fail regularity, convexity, or strict monotonicity on (-∞, 0)—such as D(x) = x^2 + 1/(μ - x), or D(x) = x^2 + 1/(μ - x) - x/μ^2 which has no differentiable convex strictly increasing extension to (-∞, μ)—are excluded by DelayAssumptions. Axioms are standard classical Lean/Mathlib axioms only (Classical.choice, Quot.sound, propext) with no third-party packages; the three noncomputable declarations (algServerStepBound, algCommonStep, marginalServerCost) are benign for real-analytic statements. The witness CongestionPricing.Examples.witness_alg_feasibility instantiates a non-degenerate 2×2 M/M/1 system confirming full hypothesis non-vacuity and the Δ_j ≤ 0 antecedent, though because its trajectory is stationary (Δ_j = 0) it does not exercise a dynamic step with Δ_j > 0 clamping.",
+      "default_assessments": {
+        "1b745fb2e58ce740cd8e9a8f6a8856fce070e59595c0fe2c8b11346a60b54031": {
+          "status": "justified",
+          "explanation": "In DelayAssumptions.mk (Statements/Model.lean:10), deriv D is only constrained inside deriv_differentiableOn : DifferentiableOn ℝ (deriv D) (Set.Iio μ). Since Set.Iio μ = (-∞, μ) is open in ℝ and the preceding field differentiableOn : DifferentiableOn ℝ D (Set.Iio μ) guarantees D is differentiable at every point of Set.Iio μ, the nondifferentiable default 0 of deriv is never triggered on the constrained domain."
+        },
+        "b9015dcbeef3d784554ddbd988c3a01f746c048e62841ac31f16094ad6a4742a": {
+          "status": "justified",
+          "explanation": "In algServerStepBound (Statements/Model.lean:141-143), the real division (μ_j - δ_s - Λ_j) / (η * Δ_j) occurs solely in the else branch where ¬(Δ_j ≤ 0), i.e., Δ_j > 0. Under AlgFeasibilityStatement, the hypothesis ∀ t : ℕ, 0 < η t ∧ η t ≤ 1 guarantees η t > 0, so the denominator η t * Δ_j is strictly positive and real division by zero (x / 0 = 0) is never invoked."
+        },
+        "26c331cb6e307dfe60dcef20a76774f02f310ed2a0726b5ae0685560e912a836": {
+          "status": "justified",
+          "explanation": "In marginalServerCost (Statements/Model.lean:59-62), deriv (sys.serverDelay j) r is evaluated in IsAlgTrajectory at r = aggLoad (x t) j. Under AlgFeasibilityStatement, Feasible sys (x t) holds for all t : ℕ (from Feasible sys x₀ at t = 0 and preserved inductively), guaranteeing aggLoad (x t) j < sys.serverCap j. Because sys.serverDelay_valid j provides DifferentiableOn ℝ (sys.serverDelay j) (Set.Iio (sys.serverCap j)) on the open set Set.Iio (sys.serverCap j), sys.serverDelay j is genuinely differentiable at every evaluated point and the default 0 is never invoked."
+        }
+      },
+      "advice": "Decide on the intended delay-function domain in Section III-B (shared with DelayAssumptions across the project). If assuming regularity, strict monotonicity, and convexity on (-∞, μ)—matching the manuscript's literal phrase 'over the domain x < μ' and covering the M/M/1 queueing model—is acceptable, you can approve the chosen reading (and optionally clarify the domain in Section III-B). If you require the theorem to hold for general delay functions defined and regular only on [0, μ) (with right-derivative at 0), request weakening DelayAssumptions from Set.Iio μ to Set.Ico 0 μ. Everything else in AlgFeasibilityStatement matches or strengthens the paper claim; optionally, you may also ask for a non-stationary witness exercising Δ_j^{(t)} > 0 clamping, though this does not affect theorem validity.",
+      "suggested_feedback": "In Section III-B, the delay functions D_{ij} and D_j are physically defined on [0, μ_{ij}) and [0, μ_j), even though the text writes 'over the domain λ_{ij} < μ_{ij}' and 'Λ_j < μ_j'. Please confirm whether we should (a) accept the (-∞, μ) domain assumption in DelayAssumptions (and clarify this in Section III-B), or (b) weaken DelayAssumptions to [0, μ) with right-differentiability at 0 so that general nonnegative-domain delay functions are covered."
+    },
+    "bindings": {
+      "paper": "44374abd31ddbaf39dc0f037c57aba60daf7e9ce5bcd4125787562f8e7a80836",
+      "statement": "f7d1386420f233646c626ec6d1d43698058632ec4911feac365035fd55c40b01",
+      "expected": "CongestionPricing.Statements.AlgFeasibilityStatement",
+      "toolchain": "leanprover/lean4:v4.33.1",
+      "manifest": "a396645e91ecd1e939ec7ca7b4a8162d41b3ab2d548ae13f1c41ea5db07d8b60"
+    }
+  }
+}

@@ -5,7 +5,7 @@ import Proofs.Existence
 import Proofs.FixedPointOpt
 import Proofs.KKTConditions
 import Proofs.MM1BestResponse
-import Statements
+import Statements.Claims
 
 namespace Assembly
 

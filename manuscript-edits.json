@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "edits": {
+    "manifest-verification-scope": {
+      "claim": "manuscript",
+      "edition": "arXiv:2602.03246v2",
+      "location": "Section IV / Conclusion",
+      "original": "Proposition 1 gives an exact optimality certificate for the distributed algorithm: whenever its iterates reach a feasible fixed point, the resulting allocation is the global centralized optimum.",
+      "replacement": "\\paragraph{Formal Verification and Scope.}\nWe formalized results from this manuscript in Lean~4 using Proof Atlas (currently in \\texttt{quick} triage profile): 1/1 headline results unconditionally closed; and 4/5 supporting results unconditionally closed, 1 closed with recorded difference. Current Lean checks were audited locally (no GitHub Actions CI verification receipt is attached to this revision). Active formalization scope caveats: Section IV-B (KKT \\& Wardrop Conditions) (uses classical real/measure definitions: 2 noncomputable constants); Section IV-D (Eq. 12) (uses classical real/measure definitions: 2 noncomputable constants); Section IV-F (Algorithm 1) (stronger on C1a (Index sets and positive rate/capacity parameters)); Section IV-F (Algorithm 1) (chosen reading on C1b (Delay-function regularity domain: (-$\\infty$, $\\mu$) vs [0, $\\mu$)); awaits author confirmation); Section IV-F (Algorithm 1) (stronger on C4b (Well-posedness / existence of a coupled Algorithm 1 trajectory)); Section IV-F (Algorithm 1) (noncomputable: \\texttt{CongestionPricing.algCommonStep}, \\texttt{CongestionPricing.algServerStepBound}, \\texttt{CongestionPricing.marginalServerCost}); Proposition 1 (uses classical real/measure definitions: 2 noncomputable constants). Deferred checks and open refinement items: unattended readings awaiting author confirmation (Section IV-F (Algorithm 1)). Pinned verification artifacts: Lean toolchain \\texttt{leanprover/lean4:v4.33.1}; Mathlib commit \\texttt{0df444a360ea}; axiom profile: Standard classical axioms (Classical.choice, Quot.sound, propext); statement digest \\texttt{0eec79498243}. The interactive Proof Atlas and full audit logs are available at \\url{https://electronjoe.github.io/congestion-pricing-proof-atlas/}. Plain-English and structured explanations, as well as any external numerical scripts, are outside Lean's kernel check.",
+      "reason": "Add synchronized Lean 4 formal verification scope disclosure and Proof Atlas link.",
+      "status": "Proposed"
+    }
+  }
+}
