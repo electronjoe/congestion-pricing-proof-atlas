@@ -1,3 +1,6 @@
+> **Renamed to Proof Rosetta:** This project has moved to [**`electronjoe/congestion-pricing-proof-rosetta`**](https://github.com/electronjoe/congestion-pricing-proof-rosetta) and its live interactive site is now hosted at [**`https://electronjoe.github.io/congestion-pricing-proof-rosetta/`**](https://electronjoe.github.io/congestion-pricing-proof-rosetta/).  
+> This repository is retained as a public archive copy so previously shared links continue to work; the old GitHub Pages URL automatically redirects to the new Proof Rosetta site.
+
 # Joint Network-and-Server Congestion in Multi-Source Traffic Allocation — Proof Atlas
 
 [![Verify Lean claims](https://github.com/electronjoe/congestion-pricing-proof-atlas/actions/workflows/verify-lean.yml/badge.svg)](https://github.com/electronjoe/congestion-pricing-proof-atlas/actions/workflows/verify-lean.yml)
